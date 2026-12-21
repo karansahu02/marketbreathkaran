@@ -69,12 +69,13 @@ function signals(s) {
 
 function render() {
   const b = snapshot.benchmark;
+  const n50 = snapshot.indices.find(i => i.name === 'Nifty 50');
   $('benchmarkStats').innerHTML = [
     ['Data as of', snapshot.asOf, 'Last trading session'],
-    ['Nifty 500', b.close.toLocaleString('en-IN'), 'Benchmark close'],
-    ['1W / 1M', `${fmtPct(b.r1w)} / ${fmtPct(b.r1m)}`, 'Benchmark return'],
-    ['3M / 6M', `${fmtPct(b.r3m)} / ${fmtPct(b.r6m)}`, 'Benchmark return'],
+    ['Nifty 50', n50 ? n50.close.toLocaleString('en-IN') : '—', n50 ? `1W ${fmtPct(n50.r1w)} · 1M ${fmtPct(n50.r1m)} · 3M ${fmtPct(n50.r3m)} · 6M ${fmtPct(n50.r6m)}` : ''],
+    ['Nifty 500', b.close.toLocaleString('en-IN'), `1W ${fmtPct(b.r1w)} · 1M ${fmtPct(b.r1m)} · 3M ${fmtPct(b.r3m)} · 6M ${fmtPct(b.r6m)}`],
     ['Stocks ranked', snapshot.coverage.stocksRanked, `${snapshot.coverage.indicesRanked} indices · ${snapshot.coverage.sessions} sessions`],
+    ['F&O stocks', snapshot.fnoStocks?.length || '—', 'Futures & Options segment'],
   ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
 
   // Indices
@@ -123,7 +124,7 @@ function render() {
     ${pctCell(excessOf(s))}<td><strong>${s.composite === null ? '—' : Math.round(s.composite)}</strong></td>
     <td>${s.close.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
     ${pctCell(s.dayChangePct)}${pctCell(s.r1w)}${pctCell(s.r1m)}${pctCell(s.r3m)}${pctCell(s.r6m)}
-    <td style="text-align:left;white-space:normal;min-width:150px">${signals(s)}</td>
+    <td style="text-align:left;white-space:normal;min-width:230px">${signals(s)}</td>
     <td><button class="star ${watchlist.has(s.symbol) ? 'on' : ''}" data-star="${esc(s.symbol)}" aria-label="Watchlist ${esc(s.symbol)}">★</button></td>
   </tr>`)(item.s, item.rank)).join('') || '<tr><td colspan="13" class="muted">No stocks match these filters.</td></tr>';
   document.querySelectorAll('[data-star]').forEach(btn => btn.addEventListener('click', () => {

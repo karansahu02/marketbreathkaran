@@ -148,3 +148,6 @@ table{font-size:12.5px}
 
 .fnoBtn{background:linear-gradient(180deg,#ffd34d,#f5b301);color:#141414;border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(245,179,1,.35)}
 .fnoBtn:hover{opacity:.9}
+
+.pill{display:inline-block;margin:2px 3px 2px 0;white-space:nowrap}
+.star{font-size:20px;padding:4px 8px}
