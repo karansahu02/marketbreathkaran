@@ -7,6 +7,15 @@ let sortKey = null, sortDir = -1; // null = default ranking for the tab
 let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
 
 const $ = id => document.getElementById(id);
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('karan_marketbreath_theme', theme);
+  const btn = $('themeToggle');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+}
+applyTheme(localStorage.getItem('karan_marketbreath_theme') || 'dark');
+$('themeToggle')?.addEventListener('click', () =>
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtPct = v => v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
 const pctCell = v => `<td class="${v === null || v === undefined ? 'muted' : v >= 0 ? 'pos' : 'neg'}">${fmtPct(v)}</td>`;
@@ -68,11 +77,12 @@ function render() {
   ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
 
   // Indices
+  // All indices, automatically best performing at the top, worst at the bottom.
   const idx = [...snapshot.indices].sort((a, c) =>
     period === 'leaders' ? (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity)
-                         : (c[period] ?? -Infinity) - (a[period] ?? -Infinity)).slice(0, 15);
-  $('indicesTitle').textContent = period === 'leaders' ? 'Top indices (all-period leaders)' : `Top indices — ${PERIOD_LABEL[period]}`;
-  $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => `<tr>
+                         : (c[period] ?? -Infinity) - (a[period] ?? -Infinity));
+  $('indicesTitle').textContent = period === 'leaders' ? 'Indices — best to worst (all periods)' : `Indices — best to worst (${PERIOD_LABEL[period]})`;
+  $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => `<tr class="${i < 5 ? 'idxTop' : i >= idx.length - 5 ? 'idxWorst' : ''}">
     <td>${i + 1}</td><td><strong>${esc(x.name)}</strong><div class="company">${esc(x.category)}</div></td>
     <td>${x.close.toLocaleString('en-IN')}</td>${pctCell(x.r1w)}${pctCell(x.r1m)}${pctCell(x.r3m)}${pctCell(x.r6m)}
     ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`).join('');
