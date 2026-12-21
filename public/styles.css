@@ -108,3 +108,14 @@ section[id]{scroll-margin-top:64px}
 :root[data-theme=light] .tabs button.active{
   background:linear-gradient(180deg,#ffd34d,#f5b301);color:#141414;
 }
+
+/* Compact tables + visible RS */
+.card{margin:10px 0;padding:12px}
+th,td{padding:5px 7px}
+table{font-size:12.5px}
+.indicesWrap{max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.indicesWrap thead th{position:sticky;top:0;background:var(--card);z-index:2}
+.rankCell{font-weight:800;color:var(--accent);font-size:14px}
+.rsPill{display:inline-block;min-width:34px;text-align:center;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-weight:800}
+.rsGood{color:var(--good);border-color:var(--good)}
+.rsHot{background:rgba(46,204,113,.18);color:var(--good);border-color:var(--good)}

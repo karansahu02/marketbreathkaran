@@ -54,7 +54,7 @@
 
     <section class="card" id="indicesSection">
       <h2 id="indicesTitle">Indices — best to worst</h2>
-      <div class="tableWrap"><table id="indicesTable">
+      <div class="tableWrap indicesWrap"><table id="indicesTable">
         <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
         <tbody></tbody>
       </table></div>
@@ -90,14 +90,15 @@
       <p class="note" id="resultCount"></p>
       <div class="tableWrap"><table id="stocksTable">
         <thead><tr>
-          <th>#</th><th data-sort="symbol">Stock</th><th data-sort="close">Close ₹</th>
-          <th data-sort="dayChangePct">Day %</th><th data-sort="r1w">1W</th><th data-sort="r1m">1M</th>
-          <th data-sort="r3m">3M</th><th data-sort="r6m">6M</th><th data-sort="excess" id="excessHead">Excess 3M</th>
-          <th data-sort="rs" id="rsHead">RS 3M</th><th data-sort="composite">Score</th><th>Signals</th><th>★</th>
+          <th>Rank</th><th data-sort="symbol">Stock</th><th data-sort="rs" id="rsHead">RS 3M</th>
+          <th data-sort="excess" id="excessHead">Excess vs Nifty 500</th><th data-sort="composite">Score</th>
+          <th data-sort="close">Close ₹</th><th data-sort="dayChangePct">Day %</th>
+          <th data-sort="r1w">1W</th><th data-sort="r1m">1M</th><th data-sort="r3m">3M</th><th data-sort="r6m">6M</th>
+          <th>Signals</th><th>★</th>
         </tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="note">Click a column heading to sort. On the Leaders tab, Excess and RS are shown for 3 months; pick a period tab to see that period’s Excess and RS.</p>
+      <p class="note">Stocks are ranked by performance: Rank 1 is the strongest. On Leaders, ranking is by Score (average RS + outperform bonus); on 1W/1M/3M/6M tabs, by that period’s return. RS (1–99) shows strength versus all Nifty 500 stocks — 99 is strongest. Excess shows how much the stock beat the Nifty 500 by. Click any column heading to sort.</p>
     </section>
 
     <section class="card about" id="about">

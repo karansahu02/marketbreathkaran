@@ -96,7 +96,7 @@ function render() {
 
   // Stocks
   const p = activePeriod();
-  $('excessHead').textContent = `Excess ${PERIOD_LABEL[p]}`;
+  $('excessHead').textContent = `Excess ${PERIOD_LABEL[p]} vs Nifty 500`;
   $('rsHead').textContent = `RS ${PERIOD_LABEL[p]}`;
   $('stocksTitle').textContent = selectedIndex
     ? `${selectedIndex.name} — constituent stocks`
@@ -119,12 +119,13 @@ function render() {
   $('stocksTable').querySelector('tbody').innerHTML = shown.map(item => item.divider
     ? '<tr class="divider"><td colspan="13">··· middle stocks hidden ···</td></tr>'
     : ((s, i) => `<tr>
-    <td>${i}</td>
+    <td class="rankCell">${i <= 3 ? ['🥇','🥈','🥉'][i-1] : i}</td>
     <td><strong>${esc(s.symbol)}</strong><div class="company">${esc(s.company)} · ${esc(s.industry)}</div></td>
+    <td><span class="rsPill ${s[RS_KEY[p]] >= 90 ? 'rsHot' : s[RS_KEY[p]] >= 70 ? 'rsGood' : ''}">${s[RS_KEY[p]] ?? '—'}</span></td>
+    ${pctCell(excessOf(s))}<td><strong>${s.composite === null ? '—' : Math.round(s.composite)}</strong></td>
     <td>${s.close.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
     ${pctCell(s.dayChangePct)}${pctCell(s.r1w)}${pctCell(s.r1m)}${pctCell(s.r3m)}${pctCell(s.r6m)}
-    ${pctCell(excessOf(s))}<td>${s[RS_KEY[p]] ?? '—'}</td><td>${s.composite === null ? '—' : Math.round(s.composite)}</td>
-    <td style="text-align:left;white-space:normal;min-width:170px">${signals(s)}</td>
+    <td style="text-align:left;white-space:normal;min-width:150px">${signals(s)}</td>
     <td><button class="star ${watchlist.has(s.symbol) ? 'on' : ''}" data-star="${esc(s.symbol)}" aria-label="Watchlist ${esc(s.symbol)}">★</button></td>
   </tr>`)(item.s, item.rank)).join('') || '<tr><td colspan="13" class="muted">No stocks match these filters.</td></tr>';
   document.querySelectorAll('[data-star]').forEach(btn => btn.addEventListener('click', () => {
