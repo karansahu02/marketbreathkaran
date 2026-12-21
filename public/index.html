@@ -55,6 +55,12 @@
 
     <section class="card">
       <h2 id="stocksTitle">Top outperforming stocks</h2>
+      <nav class="tabs viewTabs" id="viewTabs" aria-label="Stock view">
+        <button data-view="all" class="active">All stocks</button>
+        <button data-view="best15">🏆 Top 15 best</button>
+        <button data-view="worst15">📉 Top 15 worst</button>
+        <button data-view="both15">Best 15 + Worst 15</button>
+      </nav>
       <div class="controls">
         <label>Search <input id="search" type="search" placeholder="Symbol or company"></label>
         <label>Sector <select id="sector"><option value="">All sectors</option></select></label>

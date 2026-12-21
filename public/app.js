@@ -3,7 +3,8 @@ const PERIOD_LABEL = { r1w: '1W', r1m: '1M', r3m: '3M', r6m: '6M' };
 const RS_KEY = { r1w: 'rs1w', r1m: 'rs1m', r3m: 'rs3m', r6m: 'rs6m' };
 let snapshot = null;
 let period = 'leaders';           // 'leaders' | 'r1w' | 'r1m' | 'r3m' | 'r6m'
-let sortKey = null, sortDir = -1; // null = default ranking for the tab
+let sortKey = null, sortDir = -1;
+let viewMode = 'all'; // 'all' | 'best15' | 'worst15' | 'both15' // null = default ranking for the tab
 let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
 
 const $ = id => document.getElementById(id);
@@ -93,16 +94,24 @@ function render() {
   $('rsHead').textContent = `RS ${PERIOD_LABEL[p]}`;
   $('stocksTitle').textContent = period === 'leaders' ? 'Leaders — strongest across all periods' : `Top outperforming stocks — ${PERIOD_LABEL[period]}`;
   const rows = filteredStocks();
-  $('resultCount').textContent = `${rows.length} stock(s) shown. Excess and RS are for ${PERIOD_LABEL[p]}${period === 'leaders' ? ' on this tab' : ''}.`;
-  $('stocksTable').querySelector('tbody').innerHTML = rows.slice(0, 200).map((s, i) => `<tr>
-    <td>${i + 1}</td>
+  let shown = rows.map((s, i) => ({ s, rank: i + 1 }));
+  if (viewMode === 'best15') shown = shown.slice(0, 15);
+  else if (viewMode === 'worst15') shown = shown.slice(-15);
+  else if (viewMode === 'both15' && shown.length > 30)
+    shown = [...shown.slice(0, 15), { divider: true }, ...shown.slice(-15)];
+  const viewLabel = { all: `Showing all ${rows.length} stock(s)`, best15: 'Showing top 15 best stocks', worst15: 'Showing top 15 worst stocks', both15: 'Showing best 15 + worst 15 stocks' }[viewMode];
+  $('resultCount').textContent = `${viewLabel}. Excess and RS are for ${PERIOD_LABEL[p]}${period === 'leaders' ? ' on this tab' : ''}.`;
+  $('stocksTable').querySelector('tbody').innerHTML = shown.map(item => item.divider
+    ? '<tr class="divider"><td colspan="13">··· middle stocks hidden ···</td></tr>'
+    : ((s, i) => `<tr>
+    <td>${i}</td>
     <td><strong>${esc(s.symbol)}</strong><div class="company">${esc(s.company)} · ${esc(s.industry)}</div></td>
     <td>${s.close.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
     ${pctCell(s.dayChangePct)}${pctCell(s.r1w)}${pctCell(s.r1m)}${pctCell(s.r3m)}${pctCell(s.r6m)}
     ${pctCell(excessOf(s))}<td>${s[RS_KEY[p]] ?? '—'}</td><td>${s.composite === null ? '—' : Math.round(s.composite)}</td>
     <td style="text-align:left;white-space:normal;min-width:170px">${signals(s)}</td>
     <td><button class="star ${watchlist.has(s.symbol) ? 'on' : ''}" data-star="${esc(s.symbol)}" aria-label="Watchlist ${esc(s.symbol)}">★</button></td>
-  </tr>`).join('') || '<tr><td colspan="13" class="muted">No stocks match these filters.</td></tr>';
+  </tr>`)(item.s, item.rank)).join('') || '<tr><td colspan="13" class="muted">No stocks match these filters.</td></tr>';
   document.querySelectorAll('[data-star]').forEach(btn => btn.addEventListener('click', () => {
     const sym = btn.dataset.star;
     watchlist.has(sym) ? watchlist.delete(sym) : watchlist.add(sym);
@@ -152,6 +161,13 @@ async function init() {
     if (!btn) return;
     period = btn.dataset.period; sortKey = null; sortDir = -1;
     document.querySelectorAll('#periodTabs button').forEach(x => x.classList.toggle('active', x === btn));
+    render();
+  });
+  $('viewTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-view]');
+    if (!btn) return;
+    viewMode = btn.dataset.view;
+    document.querySelectorAll('#viewTabs button').forEach(x => x.classList.toggle('active', x === btn));
     render();
   });
   ['search', 'sector', 'minPrice', 'minTurnover', 'within52', 'minAdr', 'above50', 'burstOnly', 'watchOnly']

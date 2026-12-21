@@ -42,3 +42,6 @@ code{background:var(--input);padding:1px 5px;border-radius:5px}
 footer a{color:var(--accent)}
 tr.idxTop td{background:rgba(46,204,113,.08)}
 tr.idxWorst td{background:rgba(255,107,107,.08)}
+
+.viewTabs{margin:4px 0 12px}.viewTabs button{font-size:13px;padding:7px 12px}
+tr.divider td{text-align:center;color:var(--muted);font-size:12px;background:var(--bg)}
