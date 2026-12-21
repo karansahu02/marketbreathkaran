@@ -70,3 +70,41 @@ html{scroll-behavior:smooth}
 #topBtn{position:fixed;right:16px;bottom:16px;z-index:60;display:none;background:var(--accent);color:#141414;border:none;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #topBtn.show{display:block}
 section[id]{scroll-margin-top:64px}
+
+/* Button redesign: period tabs, quick jump, stock views */
+.tabs button,.quickNav a{
+  background:linear-gradient(180deg,var(--card),var(--bg));
+  color:var(--text);
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  padding:10px 18px;
+  font-size:14px;
+  font-weight:650;
+  text-decoration:none;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+  transition:all .15s ease;
+}
+.tabs button:hover,.quickNav a:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(0,0,0,.22);
+  opacity:1;
+}
+.tabs button.active{
+  background:linear-gradient(180deg,#ffd34d,#f5b301);
+  color:#141414;
+  border-color:#f5b301;
+  font-weight:800;
+  box-shadow:0 4px 12px rgba(245,179,1,.35);
+}
+.quickNav a{color:var(--accent);border-color:var(--accent)}
+.quickNav{background:var(--bg)}
+:root[data-theme=light] .tabs button,:root[data-theme=light] .quickNav a{
+  background:linear-gradient(180deg,#ffffff,#eef2f6);
+  box-shadow:0 2px 6px rgba(20,40,60,.12);
+}
+:root[data-theme=light] .tabs button.active{
+  background:linear-gradient(180deg,#ffd34d,#f5b301);color:#141414;
+}
