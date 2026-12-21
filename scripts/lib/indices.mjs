@@ -25,3 +25,46 @@ export const INDEX_META = {
 };
 export const WANTED_INDICES = Object.keys(INDEX_META);
 export const canonicalIndexName = name => WANTED_INDICES.find(w => w.toLowerCase() === String(name).trim().toLowerCase()) || null;
+
+// Official NSE constituent CSVs: ind_<slug>list.csv on nsearchives.nseindia.com.
+// Only slugs verified (2026-12-21) to return a CSV with a Symbol column are
+// listed. Indices not listed here simply have no clickable constituent list
+// on the site; the updater skips them instead of guessing a URL.
+export const INDEX_CONSTITUENT_SLUGS = {
+  'Nifty 50': 'nifty50',
+  'Nifty Next 50': 'niftynext50',
+  'Nifty 100': 'nifty100',
+  'Nifty 200': 'nifty200',
+  'Nifty 500': 'nifty500',
+  'Nifty Midcap 50': 'niftymidcap50',
+  'NIFTY Midcap 100': 'niftymidcap100',
+  'Nifty Midcap 150': 'niftymidcap150',
+  'Nifty Smallcap 50': 'niftysmallcap50',
+  'NIFTY Smallcap 100': 'niftysmallcap100',
+  'Nifty Smallcap 250': 'niftysmallcap250',
+  'NIFTY LargeMidcap 250': 'niftylargemidcap250',
+  'Nifty MidSmallcap 400': 'niftymidsmallcap400',
+  'Nifty Auto': 'niftyauto',
+  'Nifty Bank': 'niftybank',
+  'Nifty Financial Services': 'niftyfinance',
+  'Nifty FMCG': 'niftyfmcg',
+  'Nifty Healthcare': 'niftyhealthcare',
+  'Nifty IT': 'niftyit',
+  'Nifty Media': 'niftymedia',
+  'Nifty Metal': 'niftymetal',
+  'Nifty Pharma': 'niftypharma',
+  'Nifty Private Bank': 'nifty_privatebank',
+  'Nifty PSU Bank': 'niftypsubank',
+  'Nifty Realty': 'niftyrealty',
+  'Nifty Consumer Durables': 'niftyconsumerdurables',
+  'Nifty Oil & Gas': 'niftyoilgas',
+  'Nifty Financial Services 25/50': 'niftyfinancialservices25_50',
+  'Nifty Commodities': 'niftycommodities',
+  'Nifty Consumption': 'niftyconsumption',
+  'Nifty CPSE': 'niftycpse',
+  'Nifty Energy': 'niftyenergy',
+  'Nifty Infrastructure': 'niftyinfra',
+  'Nifty MNC': 'niftymnc',
+  'Nifty PSE': 'niftypse',
+  'Nifty Dividend Opportunities 50': 'niftydivopp50',
+};

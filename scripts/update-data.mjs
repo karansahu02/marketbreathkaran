@@ -15,9 +15,9 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchCsv, parseConstituents, parseBhavcopy, parseIndexClose, nseUrls, MissingFileError } from './lib/nse.mjs';
+import { fetchCsv, parseConstituents, parseBhavcopy, parseIndexClose, fetchIndexConstituents, nseUrls, MissingFileError } from './lib/nse.mjs';
 import { buildSnapshot } from './lib/calculations.mjs';
-import { INDEX_META } from './lib/indices.mjs';
+import { INDEX_META, INDEX_CONSTITUENT_SLUGS } from './lib/indices.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSIONS_DIR = path.join(ROOT, 'data', 'sessions');
@@ -170,13 +170,25 @@ export async function runUpdate({ today = argValue('--today', todayInIst()), log
     const closes = sessions.map(iso => sessionData.get(iso)?.indices?.[name] ?? null);
     if (closes.some(v => v !== null)) indexCloses[name] = closes;
   }
+  // Index constituent lists (for click-an-index → its stocks). Failure-tolerant:
+  // a failed CSV skips that index; if a previous snapshot had its list, keep
+  // that rather than dropping the feature because of one bad fetch.
   const previousSnapshot = await readJson(SNAPSHOT_FILE, null);
-  const snapshot = buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta: INDEX_META });
+  const previousIndexConstituents = Object.fromEntries(
+    (previousSnapshot?.indices || []).filter(i => i.constituents?.length).map(i => [i.name, i.constituents]));
+  const fetchedIndexConstituents = await fetchIndexConstituents(
+    Object.fromEntries(Object.entries(INDEX_CONSTITUENT_SLUGS).filter(([name]) => name !== 'Nifty 500')),
+    { log });
+  const indexConstituents = { ...previousIndexConstituents, ...fetchedIndexConstituents,
+    'Nifty 500': constituents.map(c => c.symbol) };
+  log(`[update] Index constituent lists: ${Object.keys(indexConstituents).length} indices`);
+  const indexConstituentsChanged = JSON.stringify(previousIndexConstituents) !== JSON.stringify(indexConstituents);
+  const snapshot = buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta: INDEX_META, indexConstituents });
   if (snapshot.coverage.stocksRanked < 400) {
     throw new Error(`Snapshot validation failed: only ${snapshot.coverage.stocksRanked} stocks ranked — refusing to overwrite.`);
   }
 
-  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged
+  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged || indexConstituentsChanged
     || !previousSnapshot || previousSnapshot.asOf !== snapshot.asOf;
   if (!dataChanged) {
     log('[update] No new session and no constituent change — nothing to write (holiday/weekend/no-change).');

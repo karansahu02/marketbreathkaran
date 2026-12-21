@@ -83,3 +83,20 @@ test('buildSnapshot: excess inputs, outperformCount, composite, ranking', () => 
   assert.equal(snap.coverage.withR6m, 2);
   assert.equal(snap.indices[0].name, 'Nifty Pharma'); // meanExcess ranking
 });
+
+test('buildSnapshot attaches index constituents and coverage count', () => {
+  const sessions = Array.from({ length: 130 }, (_, i) => `s${i}`);
+  const flat = v => sessions.map(() => v);
+  const snap = buildSnapshot({
+    sessions,
+    constituents: [{ symbol: 'AAA', company: 'A Ltd', industry: 'Test' }],
+    stockRows: { AAA: flat(100).map(c => row(c)) },
+    indexCloses: { 'Nifty 500': flat(1000), 'Nifty Pharma': flat(500), 'Nifty Bank': flat(600) },
+    indexMeta: { 'Nifty 500': 'Broad', 'Nifty Pharma': 'Sectoral', 'Nifty Bank': 'Sectoral' },
+    indexConstituents: { 'Nifty Pharma': ['AAA', 'ZZZ'] },
+    generatedAt: '2026-01-01T00:00:00Z',
+  });
+  assert.deepEqual(snap.indices.find(i => i.name === 'Nifty Pharma').constituents, ['AAA', 'ZZZ']);
+  assert.equal(snap.indices.find(i => i.name === 'Nifty Bank').constituents, undefined);
+  assert.equal(snap.coverage.indicesWithConstituents, 1);
+});

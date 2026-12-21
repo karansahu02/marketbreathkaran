@@ -35,7 +35,8 @@ code{background:var(--input);padding:1px 5px;border-radius:5px}
 
 .headRight{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .social{display:flex;gap:8px}
-.social a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);text-decoration:none;font-weight:800;font-size:16px}
+.social a{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border:2px solid var(--line);border-radius:50%;background:var(--card);color:#fff;text-decoration:none;font-weight:800;font-size:24px}
+.social a.socFb{background:#1877f2}.social a.socIg{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}.social a.socX{background:#000}
 .social a:hover{border-color:var(--accent);color:var(--accent)}
 #themeToggle{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px}
 #themeToggle:hover{border-color:var(--accent)}
@@ -45,3 +46,19 @@ tr.idxWorst td{background:rgba(255,107,107,.08)}
 
 .viewTabs{margin:4px 0 12px}.viewTabs button{font-size:13px;padding:7px 12px}
 tr.divider td{text-align:center;color:var(--muted);font-size:12px;background:var(--bg)}
+
+tr.idxClickable{cursor:pointer}
+tr.idxClickable:hover td{background:rgba(245,179,1,.10)}
+tr.idxSelected td{background:rgba(245,179,1,.18)!important}
+.idxCount{color:var(--accent);font-size:11px;font-weight:600}
+.indexBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--accent);border-radius:10px;padding:9px 12px;margin:6px 0 12px;font-size:13px}
+.indexBanner button{background:var(--accent);color:#141414;border:none;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px}
+#indexNote{color:var(--accent)}
+
+.followWrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.followText{font-weight:750;font-size:15px}
+.aboutRow{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.aboutPhoto{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid var(--accent)}
+.about h3{margin:4px 0 8px;font-size:20px}
+.about p{color:var(--muted);line-height:1.55;max-width:720px}
+.about a{color:var(--accent)}

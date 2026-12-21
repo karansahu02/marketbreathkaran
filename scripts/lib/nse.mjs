@@ -10,6 +10,7 @@ const ddmmyyyy = iso => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 
 export const nseUrls = {
   constituents: () => 'https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv',
+  indexConstituents: slug => `https://nsearchives.nseindia.com/content/indices/ind_${slug}list.csv`,
   bhavcopy: iso => `https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${ddmmyyyy(iso)}.csv`,
   indexClose: iso => `https://nsearchives.nseindia.com/content/indices/ind_close_all_${ddmmyyyy(iso)}.csv`,
 };
@@ -110,4 +111,38 @@ export function parseIndexClose(text, expectedIso) {
     throw new MissingFileError(`Index file internal date ${fileDate} != requested ${expectedIso}`);
   }
   return { date: fileDate || expectedIso, indices };
+}
+
+// Parse one index constituent CSV (same format as the Nifty 500 list) into a
+// de-duplicated symbol list. Throws when there is no Symbol column or no rows,
+// so the caller can skip that index instead of storing junk.
+export function parseIndexConstituentSymbols(text) {
+  const rows = parseCsv(text);
+  if (!rows.length || !('Symbol' in rows[0] || 'SYMBOL' in rows[0])) {
+    throw new Error('Constituent CSV has no Symbol column');
+  }
+  const symbols = [...new Set(rows.map(r => (r.Symbol || r.SYMBOL || '').trim()).filter(Boolean))];
+  if (!symbols.length) throw new Error('Constituent CSV contained no symbols');
+  return symbols;
+}
+
+// Fetch constituent symbols for every index in slugMap ({indexName: slug}).
+// Failure-tolerant by design: an index whose CSV fails is simply omitted from
+// the result — it never fails the whole daily update.
+export async function fetchIndexConstituents(slugMap, { fetchImpl, concurrency = 6, log = () => {} } = {}) {
+  const entries = Object.entries(slugMap);
+  const out = {};
+  let next = 0;
+  async function worker() {
+    while (next < entries.length) {
+      const [name, slug] = entries[next++];
+      try {
+        out[name] = parseIndexConstituentSymbols(await fetchCsv(nseUrls.indexConstituents(slug), { fetchImpl, retries: 1 }));
+      } catch (err) {
+        log(`[update] Constituents unavailable for ${name} (${slug}): ${err.message} — skipping`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, worker));
+  return out;
 }

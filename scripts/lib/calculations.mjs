@@ -90,7 +90,7 @@ export function compositeScore(stock) {
  * indexCloses: { 'Nifty 500': Array<number|null> } aligned to sessions
  * indexMeta: { 'Nifty 500': 'Broad', ... }
  */
-export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta = {}, generatedAt = new Date().toISOString() }) {
+export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta = {}, indexConstituents = {}, generatedAt = new Date().toISOString() }) {
   if (!sessions?.length) throw new Error('No sessions available');
   const benchmarkCloses = indexCloses['Nifty 500'];
   if (!benchmarkCloses || !finite(benchmarkCloses.at(-1))) throw new Error('Nifty 500 benchmark close is missing');
@@ -107,6 +107,10 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
         close: round(closes.at(-1), 2),
         ...Object.fromEntries(PERIODS.map(p => [p.key, round(r[p.key])])),
         meanExcess: excesses.length ? round(excesses.reduce((a, b) => a + b, 0) / excesses.length) : null,
+        // Constituent symbols (clickable index → its stocks). Omitted entirely
+        // when NSE has no verified constituent file for this index.
+        ...(Array.isArray(indexConstituents[name]) && indexConstituents[name].length
+          ? { constituents: indexConstituents[name] } : {}),
       };
     })
     .sort((a, b) => (b.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity));
@@ -155,6 +159,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       constituents: constituents.length,
       stocksRanked: stocks.length,
       indicesRanked: indices.length,
+      indicesWithConstituents: indices.filter(i => i.constituents?.length).length,
       sessions: sessions.length,
       withR1w: stocks.filter(s => finite(s.r1w)).length,
       withR1m: stocks.filter(s => finite(s.r1m)).length,

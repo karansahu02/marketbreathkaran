@@ -4,7 +4,8 @@ const RS_KEY = { r1w: 'rs1w', r1m: 'rs1m', r3m: 'rs3m', r6m: 'rs6m' };
 let snapshot = null;
 let period = 'leaders';           // 'leaders' | 'r1w' | 'r1m' | 'r3m' | 'r6m'
 let sortKey = null, sortDir = -1;
-let viewMode = 'all'; // 'all' | 'best15' | 'worst15' | 'both15' // null = default ranking for the tab
+let viewMode = 'all';
+let selectedIndex = null; // { name, symbols:Set, total } when an index is clicked // 'all' | 'best15' | 'worst15' | 'both15' // null = default ranking for the tab
 let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
 
 const $ = id => document.getElementById(id);
@@ -35,6 +36,7 @@ function filteredStocks() {
   const within52 = $('within52').value === '' ? null : parseFloat($('within52').value);
   const minAdr = parseFloat($('minAdr').value) || 0;
   let rows = snapshot.stocks.filter(s =>
+    (!selectedIndex || selectedIndex.symbols.has(s.symbol)) &&
     (!q || s.symbol.toLowerCase().includes(q) || s.company.toLowerCase().includes(q)) &&
     (!sector || s.industry === sector) &&
     s.close >= minPrice &&
@@ -83,16 +85,29 @@ function render() {
     period === 'leaders' ? (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity)
                          : (c[period] ?? -Infinity) - (a[period] ?? -Infinity));
   $('indicesTitle').textContent = period === 'leaders' ? 'Indices — best to worst (all periods)' : `Indices — best to worst (${PERIOD_LABEL[period]})`;
-  $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => `<tr class="${i < 5 ? 'idxTop' : i >= idx.length - 5 ? 'idxWorst' : ''}">
-    <td>${i + 1}</td><td><strong>${esc(x.name)}</strong><div class="company">${esc(x.category)}</div></td>
+  $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => {
+    const hasStocks = Array.isArray(x.constituents) && x.constituents.length > 0;
+    const cls = [i < 5 ? 'idxTop' : i >= idx.length - 5 ? 'idxWorst' : '',
+      hasStocks ? 'idxClickable' : '', selectedIndex?.name === x.name ? 'idxSelected' : ''].join(' ').trim();
+    return `<tr class="${cls}" data-index="${esc(x.name)}" title="${hasStocks ? 'Click to see stocks' : 'Constituent list not available for this index'}">
+    <td>${i + 1}</td><td><strong>${esc(x.name)}</strong>${hasStocks ? ` <span class="idxCount">${x.constituents.length} stocks ›</span>` : ''}<div class="company">${esc(x.category)}</div></td>
     <td>${x.close.toLocaleString('en-IN')}</td>${pctCell(x.r1w)}${pctCell(x.r1m)}${pctCell(x.r3m)}${pctCell(x.r6m)}
-    ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`).join('');
+    ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`; }).join('');
 
   // Stocks
   const p = activePeriod();
   $('excessHead').textContent = `Excess ${PERIOD_LABEL[p]}`;
   $('rsHead').textContent = `RS ${PERIOD_LABEL[p]}`;
-  $('stocksTitle').textContent = period === 'leaders' ? 'Leaders — strongest across all periods' : `Top outperforming stocks — ${PERIOD_LABEL[period]}`;
+  $('stocksTitle').textContent = selectedIndex
+    ? `${selectedIndex.name} — constituent stocks`
+    : period === 'leaders' ? 'Leaders — strongest across all periods' : `Top outperforming stocks — ${PERIOD_LABEL[period]}`;
+  const banner = $('indexFilterBanner');
+  if (selectedIndex) {
+    const inUniverse = snapshot.stocks.filter(s => selectedIndex.symbols.has(s.symbol)).length;
+    $('indexFilterText').textContent = `Showing ${selectedIndex.name} stocks: ${inUniverse} of ${selectedIndex.total} constituents` +
+      (inUniverse < selectedIndex.total ? ' (only constituents also in the Nifty 500 universe are shown)' : '');
+    banner.classList.remove('hidden');
+  } else banner.classList.add('hidden');
   const rows = filteredStocks();
   let shown = rows.map((s, i) => ({ s, rank: i + 1 }));
   if (viewMode === 'best15') shown = shown.slice(0, 15);
@@ -163,6 +178,24 @@ async function init() {
     document.querySelectorAll('#periodTabs button').forEach(x => x.classList.toggle('active', x === btn));
     render();
   });
+  $('indicesTable').querySelector('tbody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-index]');
+    if (!tr) return;
+    const name = tr.dataset.index;
+    const note = $('indexNote');
+    if (selectedIndex?.name === name) { selectedIndex = null; note.classList.add('hidden'); render(); return; }
+    const index = snapshot.indices.find(x => x.name === name);
+    if (!index?.constituents?.length) {
+      note.textContent = `Constituent stock list is not available for ${name} yet.`;
+      note.classList.remove('hidden');
+      return;
+    }
+    note.classList.add('hidden');
+    selectedIndex = { name, symbols: new Set(index.constituents), total: index.constituents.length };
+    render();
+    $('stocksSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('clearIndexFilter').addEventListener('click', () => { selectedIndex = null; render(); });
   $('viewTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-view]');
     if (!btn) return;
@@ -176,7 +209,7 @@ async function init() {
     ['search', 'minPrice', 'minTurnover', 'within52', 'minAdr'].forEach(id => $(id).value = '');
     $('sector').value = '';
     ['above50', 'burstOnly', 'watchOnly'].forEach(id => $(id).checked = false);
-    sortKey = null; sortDir = -1; render();
+    sortKey = null; sortDir = -1; selectedIndex = null; render();
   });
   $('exportCsv').addEventListener('click', exportCsv);
   document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {

@@ -15,11 +15,12 @@
     <p class="sub">Nifty 500 momentum · Pradeep Bonde (Stockbee) style relative strength · End-of-day data</p>
   </div>
   <div class="headRight">
+    <div class="followWrap"><span class="followText">Follow me here 👉</span>
     <nav class="social" aria-label="Follow Karan">
-      <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener" aria-label="Facebook">f</a>
-      <a href="https://instagram.com/karansahu02" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
-      <a href="https://x.com/karansahu02" target="_blank" rel="noopener" aria-label="Twitter / X">𝕏</a>
-    </nav>
+      <a class="socFb" href="https://facebook.com/karansahu02" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+      <a class="socIg" href="https://instagram.com/karansahu02" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
+      <a class="socX" href="https://x.com/karansahu02" target="_blank" rel="noopener" aria-label="Twitter / X">𝕏</a>
+    </nav></div>
     <button id="themeToggle" type="button" aria-label="Change theme">☀️ Light</button>
     <div class="badge" id="updateBadge">Loading…</div>
   </div>
@@ -50,11 +51,16 @@
         <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="note">All indices are listed automatically from best performing at the top to worst performing at the bottom for the selected period. *Excess = index return − Nifty 500 return for the selected period. On the Leaders tab it is the average excess across all four periods.</p>
+      <p class="note hidden" id="indexNote"></p>
+      <p class="note">👆 Click any index name to see its constituent stocks below (indices with a stock count are clickable). All indices are listed automatically from best performing at the top to worst performing at the bottom for the selected period. *Excess = index return − Nifty 500 return for the selected period. On the Leaders tab it is the average excess across all four periods.</p>
     </section>
 
-    <section class="card">
+    <section class="card" id="stocksSection">
       <h2 id="stocksTitle">Top outperforming stocks</h2>
+      <div id="indexFilterBanner" class="indexBanner hidden">
+        <span id="indexFilterText"></span>
+        <button id="clearIndexFilter" type="button">✕ Show all Nifty 500</button>
+      </div>
       <nav class="tabs viewTabs" id="viewTabs" aria-label="Stock view">
         <button data-view="all" class="active">All stocks</button>
         <button data-view="best15">🏆 Top 15 best</button>
@@ -85,6 +91,25 @@
         <tbody></tbody>
       </table></div>
       <p class="note">Click a column heading to sort. On the Leaders tab, Excess and RS are shown for 3 months; pick a period tab to see that period’s Excess and RS.</p>
+    </section>
+
+    <section class="card about" id="about">
+      <h2>About Me</h2>
+      <div class="aboutRow">
+        <!-- Apni photo badalni ho to public/karan.jpg file ko apni photo se replace kar do -->
+        <img class="aboutPhoto" src="karan.jpg" alt="Karan Satyapal Sahu">
+        <div>
+          <h3>Karan Satyapal Sahu</h3>
+          <p>Namaste! Main Karan hoon. Main Indian stock market mein momentum trading seekh raha hoon — Pradeep Bonde (Stockbee) style relative strength, Episodic Pivot aur Martin Luk style pullback setups par focus karke.</p>
+          <p>Maine <strong>karan_marketbreath</strong> isliye banaya taaki har din ek nazar mein pata chal jaye ki kaun se indices aur Nifty 500 stocks market se aage chal rahe hain — 1 week, 1 month, 3 months aur 6 months mein.</p>
+          <p>Ye website meri learning journey ka hissa hai. Yahan ki jaankari sirf study ke liye hai, investment advice nahi.</p>
+          <p class="followText">Follow me here 👉
+            <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> ·
+            <a href="https://instagram.com/karansahu02" target="_blank" rel="noopener">Instagram</a> ·
+            <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a>
+          </p>
+        </div>
+      </div>
     </section>
 
     <section class="card" id="how">

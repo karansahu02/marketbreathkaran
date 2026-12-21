@@ -75,3 +75,27 @@ test('fetchCsv: transient network failure is retried, then succeeds', async () =
   assert.equal(text, 'A,B\n1,2');
   assert.equal(calls, 3);
 });
+
+import { parseIndexConstituentSymbols, fetchIndexConstituents } from '../scripts/lib/nse.mjs';
+import { INDEX_META, INDEX_CONSTITUENT_SLUGS } from '../scripts/lib/indices.mjs';
+
+test('parseIndexConstituentSymbols extracts and de-duplicates symbols', () => {
+  const csv = 'Company Name,Industry,Symbol,Series,ISIN Code\nFoo Ltd,Pharma,FOO,EQ,INE1\nBar Ltd,Pharma,BAR,EQ,INE2\nFoo Again,Pharma,FOO,EQ,INE1\n';
+  assert.deepEqual(parseIndexConstituentSymbols(csv), ['FOO', 'BAR']);
+  assert.throws(() => parseIndexConstituentSymbols('Name,Price\nFoo,10'), /no Symbol column/);
+  assert.throws(() => parseIndexConstituentSymbols('Symbol,Series\n'), /no Symbol column|no symbols/);
+});
+
+test('INDEX_CONSTITUENT_SLUGS only names known indices', () => {
+  for (const name of Object.keys(INDEX_CONSTITUENT_SLUGS)) assert.ok(name in INDEX_META, name);
+  assert.equal(INDEX_CONSTITUENT_SLUGS['Nifty Pharma'], 'niftypharma');
+});
+
+test('fetchIndexConstituents skips failures, never throws', async () => {
+  const fetchImpl = async url => url.includes('niftypharma')
+    ? { ok: true, status: 200, text: async () => 'Company Name,Industry,Symbol,Series,ISIN Code\nFoo,Pharma,FOO,EQ,INE1' }
+    : { ok: false, status: 404, text: async () => 'not found' };
+  const out = await fetchIndexConstituents(
+    { 'Nifty Pharma': 'niftypharma', 'Nifty Bank': 'niftybank' }, { fetchImpl });
+  assert.deepEqual(out, { 'Nifty Pharma': ['FOO'] });
+});
