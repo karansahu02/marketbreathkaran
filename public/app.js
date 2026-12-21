@@ -224,3 +224,8 @@ init();
 const topBtn = $('topBtn');
 window.addEventListener('scroll', () => topBtn?.classList.toggle('show', window.scrollY > 600), { passive: true });
 topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// Page scroll buttons (also scroll the table box under the finger/mouse area)
+const pageStep = () => Math.round(window.innerHeight * 0.8);
+$('scrollUp')?.addEventListener('click', () => window.scrollBy({ top: -pageStep(), behavior: 'smooth' }));
+$('scrollDown')?.addEventListener('click', () => window.scrollBy({ top: pageStep(), behavior: 'smooth' }));
