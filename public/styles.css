@@ -145,3 +145,6 @@ table{font-size:12.5px}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{width:64px;height:64px;border-radius:16px}
 @media(max-width:640px){.logo{width:48px;height:48px}}
+
+.fnoBtn{background:linear-gradient(180deg,#ffd34d,#f5b301);color:#141414;border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(245,179,1,.35)}
+.fnoBtn:hover{opacity:.9}

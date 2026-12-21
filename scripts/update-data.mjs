@@ -15,7 +15,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchCsv, parseConstituents, parseBhavcopy, parseIndexClose, fetchIndexConstituents, nseUrls, MissingFileError } from './lib/nse.mjs';
+import { fetchCsv, parseConstituents, parseBhavcopy, parseIndexClose, fetchIndexConstituents, fetchFnoSymbols, nseUrls, MissingFileError } from './lib/nse.mjs';
 import { buildSnapshot } from './lib/calculations.mjs';
 import { INDEX_META, INDEX_CONSTITUENT_SLUGS } from './lib/indices.mjs';
 
@@ -183,12 +183,15 @@ export async function runUpdate({ today = argValue('--today', todayInIst()), log
     'Nifty 500': constituents.map(c => c.symbol) };
   log(`[update] Index constituent lists: ${Object.keys(indexConstituents).length} indices`);
   const indexConstituentsChanged = JSON.stringify(previousIndexConstituents) !== JSON.stringify(indexConstituents);
-  const snapshot = buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta: INDEX_META, indexConstituents });
+  const fetchedFno = await fetchFnoSymbols({ log });
+  const fnoStocks = fetchedFno.length ? fetchedFno : (previousSnapshot?.fnoStocks || []);
+  const fnoChanged = JSON.stringify(previousSnapshot?.fnoStocks || []) !== JSON.stringify(fnoStocks);
+  const snapshot = buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta: INDEX_META, indexConstituents, fnoStocks });
   if (snapshot.coverage.stocksRanked < 400) {
     throw new Error(`Snapshot validation failed: only ${snapshot.coverage.stocksRanked} stocks ranked — refusing to overwrite.`);
   }
 
-  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged || indexConstituentsChanged
+  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged || indexConstituentsChanged || fnoChanged
     || !previousSnapshot || previousSnapshot.asOf !== snapshot.asOf;
   if (!dataChanged) {
     log('[update] No new session and no constituent change — nothing to write (holiday/weekend/no-change).');

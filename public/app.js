@@ -195,6 +195,14 @@ async function init() {
     $('stocksSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('clearIndexFilter').addEventListener('click', () => { selectedIndex = null; render(); });
+  $('fnoBtn')?.addEventListener('click', () => {
+    const list = snapshot.fnoStocks || [];
+    if (!list.length) { alert('F&O list abhi data mein nahi hai. Ek baar GitHub Actions se Update market data chalao.'); return; }
+    selectedIndex = selectedIndex?.name === 'F&O' ? null
+      : { name: 'F&O', symbols: new Set(list), total: list.length };
+    render();
+    document.getElementById('stocksSection')?.scrollIntoView({ behavior: 'smooth' });
+  });
   $('viewTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-view]');
     if (!btn) return;

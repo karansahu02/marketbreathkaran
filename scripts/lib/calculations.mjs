@@ -90,7 +90,7 @@ export function compositeScore(stock) {
  * indexCloses: { 'Nifty 500': Array<number|null> } aligned to sessions
  * indexMeta: { 'Nifty 500': 'Broad', ... }
  */
-export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta = {}, indexConstituents = {}, generatedAt = new Date().toISOString() }) {
+export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, indexMeta = {}, indexConstituents = {}, fnoStocks = [], generatedAt = new Date().toISOString() }) {
   if (!sessions?.length) throw new Error('No sessions available');
   const benchmarkCloses = indexCloses['Nifty 500'];
   if (!benchmarkCloses || !finite(benchmarkCloses.at(-1))) throw new Error('Nifty 500 benchmark close is missing');
@@ -167,6 +167,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       withR6m: stocks.filter(s => finite(s.r6m)).length,
     },
     indices,
+    fnoStocks,
     stocks,
   };
 }

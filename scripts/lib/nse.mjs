@@ -13,6 +13,7 @@ export const nseUrls = {
   indexConstituents: slug => `https://nsearchives.nseindia.com/content/indices/ind_${slug}list.csv`,
   bhavcopy: iso => `https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${ddmmyyyy(iso)}.csv`,
   indexClose: iso => `https://nsearchives.nseindia.com/content/indices/ind_close_all_${ddmmyyyy(iso)}.csv`,
+  fnoLots: () => 'https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv',
 };
 
 export class MissingFileError extends Error {}
@@ -145,4 +146,31 @@ export async function fetchIndexConstituents(slugMap, { fetchImpl, concurrency =
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, worker));
   return out;
+}
+
+// fo_mktlots.csv: index underlyings first, then a heading row
+// "Derivatives on Individual Securities", then one row per F&O stock:
+// UNDERLYING,SYMBOL,<expiry lot sizes...>. Return stock symbols only.
+export function parseFnoSymbols(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const start = lines.findIndex(l => /Derivatives on Individual Securities/i.test(l));
+  if (start < 0) return [];
+  const out = [];
+  for (const line of lines.slice(start + 1)) {
+    const cols = line.split(',').map(c => c.trim());
+    const symbol = (cols[1] || '').toUpperCase();
+    if (/^[A-Z0-9&._-]{1,20}$/.test(symbol) && cols[0]) out.push(symbol);
+  }
+  return [...new Set(out)];
+}
+
+export async function fetchFnoSymbols({ log = () => {} } = {}) {
+  try {
+    const symbols = parseFnoSymbols(await fetchCsv(nseUrls.fnoLots()));
+    log(`[update] F&O stocks list: ${symbols.length} symbols`);
+    return symbols;
+  } catch (err) {
+    log(`[update] F&O list fetch failed (${err.message}); keeping previous list if any`);
+    return [];
+  }
 }
