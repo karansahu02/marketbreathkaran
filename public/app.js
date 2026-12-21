@@ -1,0 +1,163 @@
+'use strict';
+const PERIOD_LABEL = { r1w: '1W', r1m: '1M', r3m: '3M', r6m: '6M' };
+const RS_KEY = { r1w: 'rs1w', r1m: 'rs1m', r3m: 'rs3m', r6m: 'rs6m' };
+let snapshot = null;
+let period = 'leaders';           // 'leaders' | 'r1w' | 'r1m' | 'r3m' | 'r6m'
+let sortKey = null, sortDir = -1; // null = default ranking for the tab
+let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtPct = v => v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
+const pctCell = v => `<td class="${v === null || v === undefined ? 'muted' : v >= 0 ? 'pos' : 'neg'}">${fmtPct(v)}</td>`;
+const activePeriod = () => period === 'leaders' ? 'r3m' : period; // Leaders shows Excess/RS for 3M
+
+function excessOf(stock) {
+  const p = activePeriod();
+  return stock[p] === null || snapshot.benchmark[p] === null ? null : stock[p] - snapshot.benchmark[p];
+}
+
+function filteredStocks() {
+  const q = $('search').value.trim().toLowerCase();
+  const sector = $('sector').value;
+  const minPrice = parseFloat($('minPrice').value) || 0;
+  const minTurnover = parseFloat($('minTurnover').value) || 0;
+  const within52 = $('within52').value === '' ? null : parseFloat($('within52').value);
+  const minAdr = parseFloat($('minAdr').value) || 0;
+  let rows = snapshot.stocks.filter(s =>
+    (!q || s.symbol.toLowerCase().includes(q) || s.company.toLowerCase().includes(q)) &&
+    (!sector || s.industry === sector) &&
+    s.close >= minPrice &&
+    (s.avgTurnoverCr ?? -1) >= minTurnover &&
+    (within52 === null || (s.dist52wHighPct !== null && s.dist52wHighPct >= -within52)) &&
+    (s.adrPct ?? -1) >= minAdr &&
+    (!$('above50').checked || s.above50dma === true) &&
+    (!$('burstOnly').checked || s.burst5d) &&
+    (!$('watchOnly').checked || watchlist.has(s.symbol))
+  );
+  const key = sortKey || (period === 'leaders' ? 'composite' : period);
+  const value = s => key === 'excess' ? excessOf(s) : key === 'rs' ? s[RS_KEY[activePeriod()]] : s[key];
+  rows.sort((a, b) => {
+    const va = value(a), vb = value(b);
+    if (typeof va === 'string') return sortDir * va.localeCompare(vb);
+    return sortDir * ((va ?? -Infinity) - (vb ?? -Infinity));
+  });
+  return rows;
+}
+
+function signals(s) {
+  const pills = [`<span class="pill">${s.outperformCount}/4</span>`];
+  if (s.above50dma === true) pills.push('<span class="pill">&gt;50DMA</span>');
+  else if (s.above50dma === false) pills.push('<span class="pill">&lt;50DMA</span>');
+  if (s.burstToday) pills.push('<span class="pill">⚡ Burst</span>');
+  else if (s.burst5d) pills.push('<span class="pill">⚡ ≤5d</span>');
+  if (s.dist52wHighPct !== null) pills.push(`<span class="pill">52wH ${s.dist52wHighPct.toFixed(1)}%</span>`);
+  if (s.adrPct !== null) pills.push(`<span class="pill">ADR ${s.adrPct.toFixed(1)}</span>`);
+  if (s.avgTurnoverCr !== null) pills.push(`<span class="pill">₹${s.avgTurnoverCr.toFixed(1)}cr/day</span>`);
+  return pills.join('');
+}
+
+function render() {
+  const b = snapshot.benchmark;
+  $('benchmarkStats').innerHTML = [
+    ['Data as of', snapshot.asOf, 'Last trading session'],
+    ['Nifty 500', b.close.toLocaleString('en-IN'), 'Benchmark close'],
+    ['1W / 1M', `${fmtPct(b.r1w)} / ${fmtPct(b.r1m)}`, 'Benchmark return'],
+    ['3M / 6M', `${fmtPct(b.r3m)} / ${fmtPct(b.r6m)}`, 'Benchmark return'],
+    ['Stocks ranked', snapshot.coverage.stocksRanked, `${snapshot.coverage.indicesRanked} indices · ${snapshot.coverage.sessions} sessions`],
+  ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+
+  // Indices
+  const idx = [...snapshot.indices].sort((a, c) =>
+    period === 'leaders' ? (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity)
+                         : (c[period] ?? -Infinity) - (a[period] ?? -Infinity)).slice(0, 15);
+  $('indicesTitle').textContent = period === 'leaders' ? 'Top indices (all-period leaders)' : `Top indices — ${PERIOD_LABEL[period]}`;
+  $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => `<tr>
+    <td>${i + 1}</td><td><strong>${esc(x.name)}</strong><div class="company">${esc(x.category)}</div></td>
+    <td>${x.close.toLocaleString('en-IN')}</td>${pctCell(x.r1w)}${pctCell(x.r1m)}${pctCell(x.r3m)}${pctCell(x.r6m)}
+    ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`).join('');
+
+  // Stocks
+  const p = activePeriod();
+  $('excessHead').textContent = `Excess ${PERIOD_LABEL[p]}`;
+  $('rsHead').textContent = `RS ${PERIOD_LABEL[p]}`;
+  $('stocksTitle').textContent = period === 'leaders' ? 'Leaders — strongest across all periods' : `Top outperforming stocks — ${PERIOD_LABEL[period]}`;
+  const rows = filteredStocks();
+  $('resultCount').textContent = `${rows.length} stock(s) shown. Excess and RS are for ${PERIOD_LABEL[p]}${period === 'leaders' ? ' on this tab' : ''}.`;
+  $('stocksTable').querySelector('tbody').innerHTML = rows.slice(0, 200).map((s, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><strong>${esc(s.symbol)}</strong><div class="company">${esc(s.company)} · ${esc(s.industry)}</div></td>
+    <td>${s.close.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+    ${pctCell(s.dayChangePct)}${pctCell(s.r1w)}${pctCell(s.r1m)}${pctCell(s.r3m)}${pctCell(s.r6m)}
+    ${pctCell(excessOf(s))}<td>${s[RS_KEY[p]] ?? '—'}</td><td>${s.composite === null ? '—' : Math.round(s.composite)}</td>
+    <td style="text-align:left;white-space:normal;min-width:170px">${signals(s)}</td>
+    <td><button class="star ${watchlist.has(s.symbol) ? 'on' : ''}" data-star="${esc(s.symbol)}" aria-label="Watchlist ${esc(s.symbol)}">★</button></td>
+  </tr>`).join('') || '<tr><td colspan="13" class="muted">No stocks match these filters.</td></tr>';
+  document.querySelectorAll('[data-star]').forEach(btn => btn.addEventListener('click', () => {
+    const sym = btn.dataset.star;
+    watchlist.has(sym) ? watchlist.delete(sym) : watchlist.add(sym);
+    localStorage.setItem('karan_marketbreath_watchlist', JSON.stringify([...watchlist]));
+    render();
+  }));
+}
+
+function exportCsv() {
+  const p = activePeriod();
+  const head = ['Rank', 'Symbol', 'Company', 'Industry', 'Close', 'DayPct', 'R1W', 'R1M', 'R3M', 'R6M', `Excess_${PERIOD_LABEL[p]}`, `RS_${PERIOD_LABEL[p]}`, 'Score', 'OutperformCount', 'Above50DMA', 'Dist52wHighPct', 'ADRpct', 'AvgTurnoverCrPerDay', 'BurstToday', 'Burst5d'];
+  const lines = [head.join(',')].concat(filteredStocks().map((s, i) => [
+    i + 1, s.symbol, `"${s.company.replace(/"/g, '""')}"`, `"${s.industry.replace(/"/g, '""')}"`, s.close,
+    s.dayChangePct ?? '', s.r1w ?? '', s.r1m ?? '', s.r3m ?? '', s.r6m ?? '',
+    excessOf(s)?.toFixed(2) ?? '', s[RS_KEY[p]] ?? '', s.composite?.toFixed(1) ?? '', s.outperformCount,
+    s.above50dma ?? '', s.dist52wHighPct ?? '', s.adrPct ?? '', s.avgTurnoverCr ?? '', s.burstToday, s.burst5d,
+  ].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = `karan_marketbreath_${snapshot.asOf}_${period}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function init() {
+  try {
+    const res = await fetch('data/snapshot.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('snapshot missing');
+    snapshot = await res.json();
+  } catch {
+    snapshot = { status: 'empty' };
+  }
+  if (!snapshot || snapshot.status !== 'ready') {
+    $('updateBadge').textContent = 'Awaiting first update';
+    $('emptyState').classList.remove('hidden');
+    $('sourceLine').textContent = 'Source: official NSE end-of-day archives (once the first update runs).';
+    return;
+  }
+  $('app').classList.remove('hidden');
+  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-updates weekdays 7:30 pm IST`;
+  $('sourceLine').textContent = `Source: ${snapshot.source} Last generated: ${new Date(snapshot.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST.`;
+  const sectors = [...new Set(snapshot.stocks.map(s => s.industry))].sort();
+  $('sector').innerHTML = '<option value="">All sectors</option>' + sectors.map(s => `<option>${esc(s)}</option>`).join('');
+
+  $('periodTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-period]');
+    if (!btn) return;
+    period = btn.dataset.period; sortKey = null; sortDir = -1;
+    document.querySelectorAll('#periodTabs button').forEach(x => x.classList.toggle('active', x === btn));
+    render();
+  });
+  ['search', 'sector', 'minPrice', 'minTurnover', 'within52', 'minAdr', 'above50', 'burstOnly', 'watchOnly']
+    .forEach(id => $(id).addEventListener('input', render));
+  $('resetFilters').addEventListener('click', () => {
+    ['search', 'minPrice', 'minTurnover', 'within52', 'minAdr'].forEach(id => $(id).value = '');
+    $('sector').value = '';
+    ['above50', 'burstOnly', 'watchOnly'].forEach(id => $(id).checked = false);
+    sortKey = null; sortDir = -1; render();
+  });
+  $('exportCsv').addEventListener('click', exportCsv);
+  document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+    if (sortKey === th.dataset.sort) sortDir *= -1;
+    else { sortKey = th.dataset.sort; sortDir = th.dataset.sort === 'symbol' ? 1 : -1; }
+    render();
+  }));
+  render();
+}
+init();

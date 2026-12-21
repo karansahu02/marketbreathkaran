@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>karan_marketbreath — Nifty 500 Momentum</title>
+<meta name="description" content="Nifty 500 stocks and indices outperforming over 1 week, 1 month, 3 months and 6 months. End-of-day momentum screener.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>karan_marketbreath</h1>
+    <p class="sub">Nifty 500 momentum · Pradeep Bonde (Stockbee) style relative strength · End-of-day data</p>
+  </div>
+  <div class="badge" id="updateBadge">Loading…</div>
+</header>
+
+<main>
+  <section id="emptyState" class="card hidden">
+    <h2>Waiting for the first data update</h2>
+    <p>This website has been set up correctly, but no market data has been loaded yet.
+       The owner needs to run the first update once (GitHub → Actions → “Update market data” → Run workflow).
+       After that, data refreshes automatically every weekday evening after market close.</p>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
+
+    <nav class="tabs" id="periodTabs" aria-label="Period">
+      <button data-period="leaders" class="active">★ Leaders</button>
+      <button data-period="r1w">1 Week</button>
+      <button data-period="r1m">1 Month</button>
+      <button data-period="r3m">3 Months</button>
+      <button data-period="r6m">6 Months</button>
+    </nav>
+
+    <section class="card">
+      <h2 id="indicesTitle">Top indices</h2>
+      <div class="tableWrap"><table id="indicesTable">
+        <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">*Excess = index return − Nifty 500 return for the selected period. On the Leaders tab it is the average excess across all four periods.</p>
+    </section>
+
+    <section class="card">
+      <h2 id="stocksTitle">Top outperforming stocks</h2>
+      <div class="controls">
+        <label>Search <input id="search" type="search" placeholder="Symbol or company"></label>
+        <label>Sector <select id="sector"><option value="">All sectors</option></select></label>
+        <label>Min price ₹ <input id="minPrice" type="number" min="0" step="any" placeholder="0"></label>
+        <label>Min turnover ₹cr/day <input id="minTurnover" type="number" min="0" step="any" placeholder="0"></label>
+        <label>Within % of 52w high <input id="within52" type="number" min="0" step="any" placeholder="Any"></label>
+        <label>Min ADR % <input id="minAdr" type="number" min="0" step="any" placeholder="0"></label>
+        <label class="check"><input id="above50" type="checkbox"> Above 50DMA only</label>
+        <label class="check"><input id="burstOnly" type="checkbox"> ⚡ Burst (≤5d) only</label>
+        <label class="check"><input id="watchOnly" type="checkbox"> ★ Watchlist only</label>
+        <button id="exportCsv" type="button">Export CSV</button>
+        <button id="resetFilters" type="button">Reset</button>
+      </div>
+      <p class="note" id="resultCount"></p>
+      <div class="tableWrap"><table id="stocksTable">
+        <thead><tr>
+          <th>#</th><th data-sort="symbol">Stock</th><th data-sort="close">Close ₹</th>
+          <th data-sort="dayChangePct">Day %</th><th data-sort="r1w">1W</th><th data-sort="r1m">1M</th>
+          <th data-sort="r3m">3M</th><th data-sort="r6m">6M</th><th data-sort="excess" id="excessHead">Excess 3M</th>
+          <th data-sort="rs" id="rsHead">RS 3M</th><th data-sort="composite">Score</th><th>Signals</th><th>★</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">Click a column heading to sort. On the Leaders tab, Excess and RS are shown for 3 months; pick a period tab to see that period’s Excess and RS.</p>
+    </section>
+
+    <section class="card" id="how">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Universe:</strong> the current official NSE Nifty 500 constituent list (symbol, company, sector).</li>
+        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday at 7:30&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
+        <li><strong>Momentum:</strong> returns over 5, 21, 63 and 126 <em>trading sessions</em> (1W/1M/3M/6M): <code>(latest close ÷ close that many sessions ago − 1) × 100</code>. If that exact day’s price is missing, the value is shown as “—”, never estimated.</li>
+        <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
+        <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
+        <li><strong>Score:</strong> average RS across the four periods + 3 points for each period the stock beat the index (maximum 111). Leaders are ranked by Score.</li>
+        <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); <em>⚡ Burst</em> = up at least 4% in a day on higher volume than the previous day.</li>
+      </ol>
+      <h3>Daily routine</h3>
+      <p>Check the leading indices first, then the Leaders tab for 4/4 stocks, apply liquidity and 50DMA filters, save candidates to your watchlist (stored only in your own browser), and study the chart, catalyst and risk before considering any trade.</p>
+      <h3>Limitations</h3>
+      <ul>
+        <li>Prices are <strong>unadjusted</strong>: splits/bonuses can distort returns for a while, and dividends are not included.</li>
+        <li>Today’s constituent list is used; stocks that left the index earlier are not shown.</li>
+        <li>End-of-day data only — not live prices.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <p id="sourceLine"></p>
+    <p><strong>Not investment advice.</strong> This is a screening and study tool. Past performance does not guarantee future results. Always do your own research and manage risk.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
