@@ -82,7 +82,6 @@
         <label>Within % of 52w high <input id="within52" type="number" min="0" step="any" placeholder="Any"></label>
         <label>Min ADR % <input id="minAdr" type="number" min="0" step="any" placeholder="0"></label>
         <label class="check"><input id="above50" type="checkbox"> Above 50DMA only</label>
-        <label class="check"><input id="burstOnly" type="checkbox"> ⚡ Burst (≤5d) only</label>
         <label class="check"><input id="watchOnly" type="checkbox"> ★ Watchlist only</label>
         <button id="exportCsv" type="button">Export CSV</button>
         <button id="resetFilters" type="button">Reset</button>
@@ -130,7 +129,7 @@
         <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
         <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
         <li><strong>Score:</strong> average RS across the four periods + 3 points for each period the stock beat the index (maximum 111). Leaders are ranked by Score.</li>
-        <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); <em>⚡ Burst</em> = up at least 4% in a day on higher volume than the previous day.</li>
+        <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); High ADR stocks move more each day, so position size and stop distance need extra care.</li>
       </ol>
       <h3>Daily routine</h3>
       <p>Check the leading indices first, then the Leaders tab for 4/4 stocks, apply liquidity and 50DMA filters, save candidates to your watchlist (stored only in your own browser), and study the chart, catalyst and risk before considering any trade.</p>

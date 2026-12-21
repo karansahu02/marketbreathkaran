@@ -44,7 +44,6 @@ function filteredStocks() {
     (within52 === null || (s.dist52wHighPct !== null && s.dist52wHighPct >= -within52)) &&
     (minAdr === 0 || (s.adrPct ?? -1) >= minAdr) &&
     (!$('above50').checked || s.above50dma === true) &&
-    (!$('burstOnly').checked || s.burst5d) &&
     (!$('watchOnly').checked || watchlist.has(s.symbol))
   );
   const key = sortKey || (period === 'leaders' ? 'composite' : period);
@@ -58,14 +57,13 @@ function filteredStocks() {
 }
 
 function signals(s) {
-  const pills = [`<span class="pill">${s.outperformCount}/4</span>`];
-  if (s.above50dma === true) pills.push('<span class="pill">&gt;50DMA</span>');
-  else if (s.above50dma === false) pills.push('<span class="pill">&lt;50DMA</span>');
-  if (s.burstToday) pills.push('<span class="pill">⚡ Burst</span>');
-  else if (s.burst5d) pills.push('<span class="pill">⚡ ≤5d</span>');
-  if (s.dist52wHighPct !== null) pills.push(`<span class="pill">52wH ${s.dist52wHighPct.toFixed(1)}%</span>`);
-  if (s.adrPct !== null) pills.push(`<span class="pill">ADR ${s.adrPct.toFixed(1)}</span>`);
-  if (s.avgTurnoverCr !== null) pills.push(`<span class="pill">₹${s.avgTurnoverCr.toFixed(1)}cr/day</span>`);
+  // Simple signals: strength, trend, ADR (Karan trades high ADR stocks).
+  const pills = [`<span class="pill sigStrong" title="Beat Nifty 500 in ${s.outperformCount} of 4 periods">${s.outperformCount}/4 strong</span>`];
+  if (s.above50dma === true) pills.push('<span class="pill sigUp" title="Price is above its 50-day average: trend is up">▲ Trend up</span>');
+  else if (s.above50dma === false) pills.push('<span class="pill sigDown" title="Price is below its 50-day average: trend is weak">▼ Trend weak</span>');
+  if (s.adrPct !== null) pills.push(`<span class="pill ${s.adrPct >= 4 ? 'sigAdrHigh' : 'sigAdr'}" title="ADR = average daily range % over 20 days. Higher ADR = bigger daily moves">ADR ${s.adrPct.toFixed(1)}%</span>`);
+  if (s.dist52wHighPct !== null && s.dist52wHighPct >= -3)
+    pills.push('<span class="pill sigHigh" title="Within 3% of its 52-week high">Near 52w high</span>');
   return pills.join('');
 }
 
@@ -204,12 +202,12 @@ async function init() {
     document.querySelectorAll('#viewTabs button').forEach(x => x.classList.toggle('active', x === btn));
     render();
   });
-  ['search', 'sector', 'minPrice', 'minTurnover', 'within52', 'minAdr', 'above50', 'burstOnly', 'watchOnly']
+  ['search', 'sector', 'minPrice', 'minTurnover', 'within52', 'minAdr', 'above50', 'watchOnly']
     .forEach(id => $(id).addEventListener('input', render));
   $('resetFilters').addEventListener('click', () => {
     ['search', 'minPrice', 'minTurnover', 'within52', 'minAdr'].forEach(id => $(id).value = '');
     $('sector').value = '';
-    ['above50', 'burstOnly', 'watchOnly'].forEach(id => $(id).checked = false);
+    ['above50', 'watchOnly'].forEach(id => $(id).checked = false);
     sortKey = null; sortDir = -1; selectedIndex = null; render();
   });
   $('exportCsv').addEventListener('click', exportCsv);
