@@ -1,0 +1,15 @@
+{
+  "description": "Nifty 500 momentum screener (1W/1M/3M/6M outperformers) with automatic weekday end-of-day updates.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "karan_marketbreath",
+  "private": true,
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "update": "node scripts/update-data.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
