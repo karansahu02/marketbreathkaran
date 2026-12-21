@@ -40,9 +40,9 @@ function filteredStocks() {
     (!q || s.symbol.toLowerCase().includes(q) || s.company.toLowerCase().includes(q)) &&
     (!sector || s.industry === sector) &&
     s.close >= minPrice &&
-    (s.avgTurnoverCr ?? -1) >= minTurnover &&
+    (minTurnover === 0 || (s.avgTurnoverCr ?? -1) >= minTurnover) &&
     (within52 === null || (s.dist52wHighPct !== null && s.dist52wHighPct >= -within52)) &&
-    (s.adrPct ?? -1) >= minAdr &&
+    (minAdr === 0 || (s.adrPct ?? -1) >= minAdr) &&
     (!$('above50').checked || s.above50dma === true) &&
     (!$('burstOnly').checked || s.burst5d) &&
     (!$('watchOnly').checked || watchlist.has(s.symbol))
