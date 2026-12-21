@@ -1,0 +1,46 @@
+name: Update market data
+
+on:
+  schedule:
+    # 14:00 UTC = 19:30 IST, Monday-Friday (after NSE market close).
+    # GitHub schedules can start a few minutes late when GitHub is busy.
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run tests
+        run: npm test
+
+      - name: Fetch latest NSE data and rebuild snapshot
+        run: npm run update
+
+      - name: Commit only if data changed (this triggers the Vercel redeploy)
+        run: |
+          if [ -z "$(git status --porcelain -- data public/data)" ]; then
+            echo "No data change (holiday/weekend/already up to date). Nothing to commit."
+            exit 0
+          fi
+          git config user.name "karan_marketbreath bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data public/data
+          git commit -m "Update market data $(date -u +%F)"
+          git push
