@@ -5,6 +5,7 @@ let snapshot = null;
 let period = 'leaders';           // 'leaders' | 'r1w' | 'r1m' | 'r3m' | 'r6m'
 let sortKey = null, sortDir = -1;
 let viewMode = 'all';
+const ALLOWED_INDICES = ['Nifty 50','Nifty Next 50','Nifty 100','Nifty 200','Nifty 500','Nifty Bank','Nifty Financial Services','Nifty Midcap 150','Nifty Smallcap 250','Nifty IT','Nifty Metal','Nifty Auto','Nifty PSE','Nifty PSU Bank','Nifty FMCG','Nifty Pharma'];
 let selectedIndex = null; // { name, symbols:Set, total } when an index is clicked // 'all' | 'best15' | 'worst15' | 'both15' // null = default ranking for the tab
 let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
 
@@ -74,13 +75,13 @@ function render() {
     ['Data as of', snapshot.asOf, 'Last trading session'],
     ['Nifty 50', n50 ? n50.close.toLocaleString('en-IN') : '—', n50 ? `1W ${fmtPct(n50.r1w)} · 1M ${fmtPct(n50.r1m)} · 3M ${fmtPct(n50.r3m)} · 6M ${fmtPct(n50.r6m)}` : ''],
     ['Nifty 500', b.close.toLocaleString('en-IN'), `1W ${fmtPct(b.r1w)} · 1M ${fmtPct(b.r1m)} · 3M ${fmtPct(b.r3m)} · 6M ${fmtPct(b.r6m)}`],
-    ['Stocks ranked', snapshot.coverage.stocksRanked, `${snapshot.coverage.indicesRanked} indices · ${snapshot.coverage.sessions} sessions`],
+    ['Stocks ranked', snapshot.coverage.stocksRanked, `${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions`],
     ['F&O stocks', snapshot.fnoStocks?.length || '—', 'Futures & Options segment'],
   ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
 
   // Indices
   // All indices, automatically best performing at the top, worst at the bottom.
-  const idx = [...snapshot.indices].sort((a, c) =>
+  const idx = snapshot.indices.filter(x => ALLOWED_INDICES.includes(x.name)).sort((a, c) =>
     period === 'leaders' ? (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity)
                          : (c[period] ?? -Infinity) - (a[period] ?? -Infinity));
   $('indicesTitle').textContent = period === 'leaders' ? 'Indices — best to worst (all periods)' : `Indices — best to worst (${PERIOD_LABEL[period]})`;
@@ -91,7 +92,12 @@ function render() {
     return `<tr class="${cls}" data-index="${esc(x.name)}" title="${hasStocks ? 'Click to see stocks' : 'Constituent list not available for this index'}">
     <td>${i + 1}</td><td><strong>${esc(x.name)}</strong>${hasStocks ? ` <span class="idxCount">${x.constituents.length} stocks ›</span>` : ''}<div class="company">${esc(x.category)}</div></td>
     <td>${x.close.toLocaleString('en-IN')}</td>${pctCell(x.r1w)}${pctCell(x.r1m)}${pctCell(x.r3m)}${pctCell(x.r6m)}
-    ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`; }).join('');
+    ${pctCell(period === 'leaders' ? x.meanExcess : (x[period] === null ? null : x[period] - b[period]))}</tr>`; }).join('') +
+    // Nifty F&O is not an index with a price; it is the list of F&O stocks.
+    // Pinned as its own clickable row at the bottom of the indices list.
+    ((snapshot.fnoStocks?.length) ? `<tr class="idxClickable ${selectedIndex?.name === 'Nifty F&O' ? 'idxSelected' : ''}" data-index="Nifty F&O" title="Click to see F&O stocks">
+    <td>🎯</td><td><strong>Nifty F&amp;O</strong> <span class="idxCount">${snapshot.fnoStocks.length} stocks ›</span><div class="company">Futures &amp; Options stocks</div></td>
+    <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>` : '');
 
   // Stocks
   const p = activePeriod();
@@ -184,6 +190,13 @@ async function init() {
     const name = tr.dataset.index;
     const note = $('indexNote');
     if (selectedIndex?.name === name) { selectedIndex = null; note.classList.add('hidden'); render(); return; }
+    if (name === 'Nifty F&O' && snapshot.fnoStocks?.length) {
+      note.classList.add('hidden');
+      selectedIndex = { name, symbols: new Set(snapshot.fnoStocks), total: snapshot.fnoStocks.length };
+      render();
+      $('stocksSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const index = snapshot.indices.find(x => x.name === name);
     if (!index?.constituents?.length) {
       note.textContent = `Constituent stock list is not available for ${name} yet.`;
@@ -199,8 +212,8 @@ async function init() {
   $('fnoBtn')?.addEventListener('click', () => {
     const list = snapshot.fnoStocks || [];
     if (!list.length) { alert('F&O list abhi data mein nahi hai. Ek baar GitHub Actions se Update market data chalao.'); return; }
-    selectedIndex = selectedIndex?.name === 'F&O' ? null
-      : { name: 'F&O', symbols: new Set(list), total: list.length };
+    selectedIndex = selectedIndex?.name === 'Nifty F&O' ? null
+      : { name: 'Nifty F&O', symbols: new Set(list), total: list.length };
     render();
     document.getElementById('stocksSection')?.scrollIntoView({ behavior: 'smooth' });
   });
