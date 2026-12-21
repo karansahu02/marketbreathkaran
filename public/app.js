@@ -220,3 +220,8 @@ async function init() {
   render();
 }
 init();
+
+// Back-to-top button
+const topBtn = $('topBtn');
+window.addEventListener('scroll', () => topBtn?.classList.toggle('show', window.scrollY > 600), { passive: true });
+topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));

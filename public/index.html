@@ -37,6 +37,13 @@
   <div id="app" class="hidden">
     <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
 
+    <nav class="quickNav" aria-label="Quick jump">
+      <a href="#indicesSection">📊 Indices</a>
+      <a href="#stocksSection">📈 Stocks</a>
+      <a href="#about">👤 About Me</a>
+      <a href="#how">❓ How it works</a>
+    </nav>
+
     <nav class="tabs" id="periodTabs" aria-label="Period">
       <button data-period="leaders" class="active">★ Leaders</button>
       <button data-period="r1w">1 Week</button>
@@ -45,7 +52,7 @@
       <button data-period="r6m">6 Months</button>
     </nav>
 
-    <section class="card">
+    <section class="card" id="indicesSection">
       <h2 id="indicesTitle">Indices — best to worst</h2>
       <div class="tableWrap"><table id="indicesTable">
         <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
@@ -141,6 +148,7 @@
     <p><strong>Not investment advice.</strong> This is a screening and study tool. Past performance does not guarantee future results. Always do your own research and manage risk.</p>
   </footer>
 </main>
+<button id="topBtn" type="button" aria-label="Go to top" title="Go to top">⬆ Top</button>
 <script src="app.js"></script>
 </body>
 </html>
