@@ -7,6 +7,7 @@ let sortKey = null, sortDir = -1;
 let viewMode = 'all';
 const ALLOWED_INDICES = ['Nifty 50','Nifty Next 50','Nifty 100','Nifty 200','Nifty 500','Nifty Bank','Nifty Financial Services','Nifty Midcap 150','Nifty Smallcap 250','Nifty IT','Nifty Metal','Nifty Auto','Nifty PSE','Nifty PSU Bank','Nifty FMCG','Nifty Pharma'];
 let selectedIndex = null; // { name, symbols:Set, total } when an index is clicked // 'all' | 'best15' | 'worst15' | 'both15' // null = default ranking for the tab
+let shareData = null;
 let watchlist = new Set(JSON.parse(localStorage.getItem('karan_marketbreath_watchlist') || '[]'));
 
 const $ = id => document.getElementById(id);
@@ -92,12 +93,29 @@ function render() {
     <div class="moodSub">${all.length} mein se ${adv} stocks upar band hue · ${Math.round(above / all.length * 100)}% stocks trend mein upar hain · ${Math.round(beat / all.length * 100)}% stocks Nifty 500 ko hara rahe hain (1 month)</div>
     <div class="moodNote">Ye sirf market ki haalat hai, kharidne-bechne ki salah nahi.</div>`;
 
-  // Top 5 strong / weak by composite score
+  // Top 5 strong / weak by composite score. Medals only for winners (top 3 strong), never for weak stocks.
   const byScore = [...all].filter(x => x.composite !== null).sort((a, c) => c.composite - a.composite);
-  const topRow = x => `<div class="topRow"><span class="topSym">${esc(x.symbol)}</span><span class="topMeta">Score ${Math.round(x.composite)} · 1M ${fmtPct(x.r1m)}</span></div>`;
+  const medals = ['🥇', '🥈', '🥉'];
+  const topRow = (x, medal = '') => `<div class="topRow"><span class="topSym">${medal}${medal ? ' ' : ''}${esc(x.symbol)}</span><span class="topMeta">Score ${Math.round(x.composite)} · 1M ${fmtPct(x.r1m)}</span></div>`;
+  const topStrong = byScore.slice(0, 5);
+  const topWeak = byScore.slice(-5).reverse();
   $('top5').innerHTML =
-    `<div class="topCard"><h3>💪 Top 5 Strong Stocks</h3>${byScore.slice(0, 5).map(topRow).join('')}</div>` +
-    `<div class="topCard"><h3>📉 Top 5 Weak Stocks</h3>${byScore.slice(-5).reverse().map(topRow).join('')}</div>`;
+    `<div class="topCard"><h3>💪 Top 5 Strong Stocks</h3>${topStrong.map((x, i) => topRow(x, i < 3 ? medals[i] : '')).join('')}</div>` +
+    `<div class="topCard"><h3>📉 Top 5 Weak Stocks</h3>${topWeak.map(x => topRow(x)).join('')}</div>`;
+
+  // Data for the daily share card (same numbers as shown on the page)
+  const idxByStrength = snapshot.indices.filter(x => ALLOWED_INDICES.includes(x.name))
+    .sort((a, c) => (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity));
+  shareData = {
+    asOf: snapshot.asOf, moodLabel: mood[0], moodEmoji: mood[1], moodScore,
+    adv, total: all.length,
+    abovePct: Math.round(above / all.length * 100),
+    beatPct: Math.round(beat / all.length * 100),
+    topStrong, topWeak,
+    strongIndex: idxByStrength[0] || null,
+    weakIndex: idxByStrength[idxByStrength.length - 1] || null,
+    nifty50: n50 || null, nifty500: b,
+  };
 
   // Indices
   // All indices, automatically best performing at the top, worst at the bottom.
@@ -141,10 +159,15 @@ function render() {
     shown = [...shown.slice(0, 15), { divider: true }, ...shown.slice(-15)];
   const viewLabel = { all: `Showing all ${rows.length} stock(s)`, best15: 'Showing top 15 best stocks', worst15: 'Showing top 15 worst stocks', both15: 'Showing best 15 + worst 15 stocks' }[viewMode];
   $('resultCount').textContent = `${viewLabel}. Excess and RS are for ${PERIOD_LABEL[p]}${period === 'leaders' ? ' on this tab' : ''}.`;
+  const filtersActive = selectedIndex || sortKey || $('search').value.trim() || $('sector').value ||
+    parseFloat($('minPrice').value) > 0 || parseFloat($('minTurnover').value) > 0 ||
+    $('within52').value !== '' || parseFloat($('minAdr').value) > 0 ||
+    $('above50').checked || $('watchOnly').checked;
+  const showMedals = !filtersActive && viewMode !== 'worst15';
   $('stocksTable').querySelector('tbody').innerHTML = shown.map(item => item.divider
     ? '<tr class="divider"><td colspan="13">··· middle stocks hidden ···</td></tr>'
     : ((s, i) => `<tr>
-    <td class="rankCell">${i <= 3 ? ['🥇','🥈','🥉'][i-1] : i}</td>
+    <td class="rankCell">${showMedals && i <= 3 ? ['🥇','🥈','🥉'][i-1] : i}</td>
     <td><strong>${esc(s.symbol)}</strong><div class="company">${esc(s.company)} · ${esc(s.industry)}</div></td>
     <td><span class="rsPill ${s[RS_KEY[p]] >= 90 ? 'rsHot' : s[RS_KEY[p]] >= 70 ? 'rsGood' : ''}">${s[RS_KEY[p]] ?? '—'}</span></td>
     ${pctCell(excessOf(s))}<td><strong>${s.composite === null ? '—' : Math.round(s.composite)}</strong></td>
@@ -192,7 +215,7 @@ async function init() {
     return;
   }
   $('app').classList.remove('hidden');
-  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-updates weekdays 7:30 pm IST`;
+  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-update weekdays 6:57, 7:25 aur 7:55 pm IST`;
   $('sourceLine').textContent = `Source: ${snapshot.source} Last generated: ${new Date(snapshot.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST.`;
   const sectors = [...new Set(snapshot.stocks.map(s => s.industry))].sort();
   $('sector').innerHTML = '<option value="">All sectors</option>' + sectors.map(s => `<option>${esc(s)}</option>`).join('');
@@ -260,6 +283,98 @@ async function init() {
   }));
   render();
 }
+
+// Daily share card: one tap makes today's card image for WhatsApp / Instagram / X.
+function shareText(d) {
+  const top = d.topStrong.map((x, i) => `${i + 1}. ${x.symbol} (Score ${Math.round(x.composite)})`).join('\n');
+  return `📊 Aaj ka Market Mood: ${d.moodLabel} ${d.moodEmoji} ${d.moodScore}/100\n` +
+    `Data: ${d.asOf} · ${d.total} mein se ${d.adv} stocks upar band hue\n` +
+    (d.strongIndex ? `💪 Sabse strong index: ${d.strongIndex.name}\n` : '') +
+    (d.weakIndex ? `📉 Sabse weak index: ${d.weakIndex.name}\n` : '') +
+    `\n🏆 Top 5 Strong Stocks\n${top}\n\n` +
+    `Poori list free mein dekho: https://karanwithmarket.vercel.app\n` +
+    `Ye seekhne ke liye hai, kharidne-bechne ki salah nahi.`;
+}
+
+function drawShareCard(d) {
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  const gold = '#f5b301', white = '#ffffff', muted = '#9fb0c0', green = '#2ecc71', red = '#ff6b6b';
+  x.fillStyle = '#0f1419'; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = gold; x.lineWidth = 6; x.strokeRect(28, 28, 1024, 1294);
+  x.textAlign = 'center';
+  x.fillStyle = gold; x.font = '800 58px system-ui, sans-serif';
+  x.fillText('marketwithkaran', 540, 118);
+  x.fillStyle = muted; x.font = '400 32px system-ui, sans-serif';
+  x.fillText('Read market with Karan · Nifty 500 momentum', 540, 166);
+  x.fillStyle = white; x.font = '700 36px system-ui, sans-serif';
+  x.fillText(`Data as of ${d.asOf}`, 540, 228);
+
+  x.fillStyle = '#171e26'; x.beginPath(); x.roundRect(90, 268, 900, 250, 28); x.fill();
+  x.strokeStyle = '#2a3542'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = muted; x.font = '700 34px system-ui, sans-serif';
+  x.fillText('AAJ KA MARKET MOOD', 540, 332);
+  x.fillStyle = d.moodScore >= 70 ? green : d.moodScore >= 40 ? gold : red;
+  x.font = '800 84px system-ui, sans-serif';
+  x.fillText(`${d.moodLabel} ${d.moodEmoji} ${d.moodScore}/100`, 540, 428);
+  x.fillStyle = muted; x.font = '400 30px system-ui, sans-serif';
+  x.fillText(`${d.total} mein se ${d.adv} stocks upar · ${d.abovePct}% trend upar`, 540, 482);
+
+  x.textAlign = 'left';
+  let y = 592;
+  x.font = '700 38px system-ui, sans-serif';
+  if (d.strongIndex) { x.fillStyle = green; x.fillText(`💪 Strong index: ${d.strongIndex.name}`, 110, y); y += 58; }
+  if (d.weakIndex) { x.fillStyle = red; x.fillText(`📉 Weak index: ${d.weakIndex.name}`, 110, y); y += 78; }
+
+  x.fillStyle = white; x.font = '800 44px system-ui, sans-serif';
+  x.fillText('🏆 Top 5 Strong Stocks', 110, y); y += 66;
+  const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+  x.font = '700 40px system-ui, sans-serif';
+  d.topStrong.forEach((s, i) => {
+    x.fillStyle = white; x.fillText(`${medals[i]} ${s.symbol}`, 110, y);
+    x.fillStyle = muted; x.textAlign = 'right';
+    x.fillText(`Score ${Math.round(s.composite)} · 1M ${fmtPct(s.r1m)}`, 970, y);
+    x.textAlign = 'left'; y += 60;
+  });
+
+  x.textAlign = 'center';
+  x.fillStyle = gold; x.font = '800 38px system-ui, sans-serif';
+  x.fillText('karanwithmarket.vercel.app', 540, 1246);
+  x.fillStyle = muted; x.font = '400 27px system-ui, sans-serif';
+  x.fillText('Seekhne ke liye hai, kharidne-bechne ki salah nahi.', 540, 1292);
+  return c;
+}
+
+async function shareDailyCard() {
+  const msg = $('shareMsg');
+  if (!shareData) { if (msg) msg.textContent = 'Data load ho raha hai, ek minute ruko.'; return; }
+  const text = shareText(shareData);
+  try {
+    const blob = await new Promise(res => drawShareCard(shareData).toBlob(res, 'image/png'));
+    const file = new File([blob], `marketwithkaran_${shareData.asOf}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text, title: 'Aaj ka Market Mood' });
+      if (msg) msg.textContent = 'Card share ho gaya ✅';
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+    if (msg) msg.textContent = copied
+      ? 'Card download ho gaya aur text copy ho gaya ✅ Ab WhatsApp/Instagram par photo lagakar text paste kar do.'
+      : 'Card download ho gaya ✅ Ab use WhatsApp/Instagram par share kar do.';
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // user cancelled the share sheet
+    if (msg) msg.textContent = 'Card nahi ban paya. Page refresh karke phir try karo.';
+  }
+}
+$('shareCardBtn')?.addEventListener('click', shareDailyCard);
+
 init();
 
 // Back-to-top button
