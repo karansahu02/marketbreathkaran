@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>karan_marketbreath — Nifty 500 Momentum</title>
+<title>marketwithkaran — Read market with Karan</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
 <meta name="description" content="Nifty 500 stocks and indices outperforming over 1 week, 1 month, 3 months and 6 months. End-of-day momentum screener.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('karan_marketbreath_theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top">
-  <div>
-    <h1>karan_marketbreath</h1>
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="marketwithkaran logo">
+    <div>
+    <h1>marketwithkaran</h1>
     <p class="sub">Nifty 500 momentum · Read market with Karan · End-of-day data</p>
+    </div>
   </div>
   <div class="headRight">
     <div class="followWrap"><span class="followText">Follow me here 👉</span>
@@ -21,6 +26,7 @@
       <a class="socIg" href="https://instagram.com/karansahu02" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
       <a class="socX" href="https://x.com/karansahu02" target="_blank" rel="noopener" aria-label="Twitter / X">𝕏</a>
     </nav></div>
+    <a class="aboutBtn" href="#about">👤 About Me</a>
     <button id="themeToggle" type="button" aria-label="Change theme">☀️ Light</button>
     <div class="badge" id="updateBadge">Loading…</div>
   </div>
@@ -36,6 +42,15 @@
 
   <div id="app" class="hidden">
     <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
+    <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
+    <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
+
+    <nav class="quickNav" aria-label="Quick jump">
+      <a href="#indicesSection">📊 Indices</a>
+      <a href="#stocksSection">📈 Stocks</a>
+      <a href="#about">👤 About Me</a>
+      <a href="#how">❓ How it works</a>
+    </nav>
 
     <nav class="tabs" id="periodTabs" aria-label="Period">
       <button data-period="leaders" class="active">★ Leaders</button>
@@ -45,9 +60,11 @@
       <button data-period="r6m">6 Months</button>
     </nav>
 
-    <section class="card">
+    <section class="card" id="indicesSection">
       <h2 id="indicesTitle">Indices — best to worst</h2>
-      <div class="tableWrap"><table id="indicesTable">
+      <p><button id="fnoBtn" type="button" class="fnoBtn">🎯 Show F&amp;O stocks only</button>
+      <span class="note">F&amp;O = stocks jinke Futures &amp; Options trade hote hain (NSE list, daily update).</span></p>
+      <div class="tableWrap indicesWrap" id="indicesWrap"><table id="indicesTable">
         <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
         <tbody></tbody>
       </table></div>
@@ -75,22 +92,22 @@
         <label>Within % of 52w high <input id="within52" type="number" min="0" step="any" placeholder="Any"></label>
         <label>Min ADR % <input id="minAdr" type="number" min="0" step="any" placeholder="0"></label>
         <label class="check"><input id="above50" type="checkbox"> Above 50DMA only</label>
-        <label class="check"><input id="burstOnly" type="checkbox"> ⚡ Burst (≤5d) only</label>
         <label class="check"><input id="watchOnly" type="checkbox"> ★ Watchlist only</label>
         <button id="exportCsv" type="button">Export CSV</button>
         <button id="resetFilters" type="button">Reset</button>
       </div>
       <p class="note" id="resultCount"></p>
-      <div class="tableWrap"><table id="stocksTable">
+      <div class="tableWrap stocksWrap" id="stocksWrap"><table id="stocksTable">
         <thead><tr>
-          <th>#</th><th data-sort="symbol">Stock</th><th data-sort="close">Close ₹</th>
-          <th data-sort="dayChangePct">Day %</th><th data-sort="r1w">1W</th><th data-sort="r1m">1M</th>
-          <th data-sort="r3m">3M</th><th data-sort="r6m">6M</th><th data-sort="excess" id="excessHead">Excess 3M</th>
-          <th data-sort="rs" id="rsHead">RS 3M</th><th data-sort="composite">Score</th><th>Signals</th><th>★</th>
+          <th>Rank</th><th data-sort="symbol">Stock</th><th data-sort="rs" id="rsHead">RS 3M</th>
+          <th data-sort="excess" id="excessHead">Excess vs Nifty 500</th><th data-sort="composite">Score</th>
+          <th data-sort="close">Close ₹</th><th data-sort="dayChangePct">Day %</th>
+          <th data-sort="r1w">1W</th><th data-sort="r1m">1M</th><th data-sort="r3m">3M</th><th data-sort="r6m">6M</th>
+          <th>Signals (strength · trend · ADR)</th><th>Watchlist</th>
         </tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="note">Click a column heading to sort. On the Leaders tab, Excess and RS are shown for 3 months; pick a period tab to see that period’s Excess and RS.</p>
+      <p class="note">Stocks are ranked by performance: Rank 1 is the strongest. On Leaders, ranking is by Score (average RS + outperform bonus); on 1W/1M/3M/6M tabs, by that period’s return. RS (1–99) shows strength versus all Nifty 500 stocks — 99 is strongest. Excess shows how much the stock beat the Nifty 500 by. Click any column heading to sort.</p>
     </section>
 
     <section class="card about" id="about">
@@ -102,7 +119,7 @@
           <h3>Karan Satyapal Sahu</h3>
           <p>Namaste! I am <strong>Karan</strong> — a trader and investor who has been learning the stock market for a long time. Every day in the market teaches me something new, and I believe learning never stops.</p>
           <p>My focus is on <strong>momentum trading</strong> in Indian markets — finding strong indices and stocks that are outperforming the market over 1 week, 1 month, 3 months and 6 months, and studying them with discipline, patience and proper risk management.</p>
-          <p>I built <strong>karan_marketbreath</strong> for my own daily study, so that in one glance I can see where the strength is in the market. I am sharing it here so fellow learners can also benefit from it.</p>
+          <p>I built <strong>marketwithkaran</strong> for my own daily study, so that in one glance I can see where the strength is in the market. I am sharing it here so fellow learners can also benefit from it.</p>
           <p><em>"Read market with Karan"</em> — let us learn, grow and respect risk together. This website is for study and education only, not investment advice. Always do your own research before taking any trade.</p>
           <p class="followText">Follow me here 👉
             <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> ·
@@ -117,12 +134,12 @@
       <h2>How it works</h2>
       <ol>
         <li><strong>Universe:</strong> the current official NSE Nifty 500 constituent list (symbol, company, sector).</li>
-        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday at 7:30&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
+        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening at 6:57, 7:25 and 7:55&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
         <li><strong>Momentum:</strong> returns over 5, 21, 63 and 126 <em>trading sessions</em> (1W/1M/3M/6M): <code>(latest close ÷ close that many sessions ago − 1) × 100</code>. If that exact day’s price is missing, the value is shown as “—”, never estimated.</li>
         <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
         <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
         <li><strong>Score:</strong> average RS across the four periods + 3 points for each period the stock beat the index (maximum 111). Leaders are ranked by Score.</li>
-        <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); <em>⚡ Burst</em> = up at least 4% in a day on higher volume than the previous day.</li>
+        <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); High ADR stocks move more each day, so position size and stop distance need extra care.</li>
       </ol>
       <h3>Daily routine</h3>
       <p>Check the leading indices first, then the Leaders tab for 4/4 stocks, apply liquidity and 50DMA filters, save candidates to your watchlist (stored only in your own browser), and study the chart, catalyst and risk before considering any trade.</p>
@@ -141,6 +158,11 @@
     <p><strong>Not investment advice.</strong> This is a screening and study tool. Past performance does not guarantee future results. Always do your own research and manage risk.</p>
   </footer>
 </main>
+<div class="scrollBtns">
+  <button id="scrollUp" type="button" aria-label="Scroll up" title="Upar">▲</button>
+  <button id="scrollDown" type="button" aria-label="Scroll down" title="Neeche">▼</button>
+</div>
+<button id="topBtn" type="button" aria-label="Go to top" title="Go to top">⬆ Top</button>
 <script src="app.js"></script>
 </body>
 </html>
