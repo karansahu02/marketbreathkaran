@@ -271,3 +271,11 @@ topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
 const pageStep = () => Math.round(window.innerHeight * 0.8);
 $('scrollUp')?.addEventListener('click', () => window.scrollBy({ top: -pageStep(), behavior: 'smooth' }));
 $('scrollDown')?.addEventListener('click', () => window.scrollBy({ top: pageStep(), behavior: 'smooth' }));
+
+// About Me popup (no separate section at the bottom)
+const aboutModal = document.getElementById('aboutModal');
+const openAbout = e => { e?.preventDefault(); aboutModal.classList.remove('hidden'); };
+document.getElementById('aboutBtn')?.addEventListener('click', openAbout);
+document.getElementById('aboutNav')?.addEventListener('click', openAbout);
+document.getElementById('aboutClose')?.addEventListener('click', () => aboutModal.classList.add('hidden'));
+aboutModal?.addEventListener('click', e => { if (e.target === aboutModal) aboutModal.classList.add('hidden'); });
