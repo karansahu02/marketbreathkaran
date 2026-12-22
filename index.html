@@ -26,7 +26,7 @@
       <a class="socIg" href="https://instagram.com/karansahu02" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
       <a class="socX" href="https://x.com/karansahu02" target="_blank" rel="noopener" aria-label="Twitter / X">𝕏</a>
     </nav></div>
-    <a class="aboutBtn" href="#about">👤 About Me</a>
+    <button class="aboutBtn" id="aboutBtn" type="button">👤 About Me</button>
     <button id="themeToggle" type="button" aria-label="Change theme">☀️ Light</button>
     <div class="badge" id="updateBadge">Loading…</div>
   </div>
@@ -42,13 +42,22 @@
 
   <div id="app" class="hidden">
     <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
+    <section class="startStrip" aria-label="60 second mein market samjho">
+      <div class="startTitle">⏱️ 60 second mein market samjho</div>
+      <div class="startSteps">
+        <a href="#marketMood"><b>1</b><span><strong>Market Mood dekho</strong><small>Market strong hai ya weak?</small></span></a>
+        <a href="#indicesSection"><b>2</b><span><strong>Strong index dekho</strong><small>Paisa kis sector mein ja raha hai?</small></span></a>
+        <a href="#stocksSection"><b>3</b><span><strong>Top stocks dekho</strong><small>Kaun se stocks sabse strong hain?</small></span></a>
+      </div>
+      <button id="shareCardBtn" class="shareCardBtn" type="button">📤 Aaj ka card share karo</button>
+      <div class="shareMsg" id="shareMsg" role="status"></div>
+    </section>
     <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
     <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
 
     <nav class="quickNav" aria-label="Quick jump">
       <a href="#indicesSection">📊 Indices</a>
       <a href="#stocksSection">📈 Stocks</a>
-      <a href="#about">👤 About Me</a>
       <a href="#how">❓ How it works</a>
     </nav>
 
@@ -110,7 +119,8 @@
       <p class="note">Stocks are ranked by performance: Rank 1 is the strongest. On Leaders, ranking is by Score (average RS + outperform bonus); on 1W/1M/3M/6M tabs, by that period’s return. RS (1–99) shows strength versus all Nifty 500 stocks — 99 is strongest. Excess shows how much the stock beat the Nifty 500 by. Click any column heading to sort.</p>
     </section>
 
-    <section class="card about" id="about">
+    <div class="modal hidden" id="aboutModal" role="dialog" aria-label="About Me">
+      <div class="modalBox"><button class="modalClose" id="aboutClose" type="button" aria-label="Close">✕</button>
       <h2>About Me</h2>
       <div class="aboutRow">
         <!-- Apni photo badalni ho to public/karan.jpg file ko apni photo se replace kar do -->
@@ -128,7 +138,8 @@
           </p>
         </div>
       </div>
-    </section>
+    </div>
+    </div>
 
     <section class="card" id="how">
       <h2>How it works</h2>
