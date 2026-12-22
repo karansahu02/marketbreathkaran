@@ -287,12 +287,15 @@ async function init() {
 // Daily share card: one tap makes today's card image for WhatsApp / Instagram / X.
 function shareText(d) {
   const top = d.topStrong.map((x, i) => `${i + 1}. ${x.symbol} (Score ${Math.round(x.composite)})`).join('\n');
+  const weak = d.topWeak.map((x, i) => `${i + 1}. ${x.symbol} (Score ${Math.round(x.composite)})`).join('\n');
   return `📊 Aaj ka Market Mood: ${d.moodLabel} ${d.moodEmoji} ${d.moodScore}/100\n` +
     `Data: ${d.asOf} · ${d.total} mein se ${d.adv} stocks upar band hue\n` +
     (d.strongIndex ? `💪 Sabse strong index: ${d.strongIndex.name}\n` : '') +
     (d.weakIndex ? `📉 Sabse weak index: ${d.weakIndex.name}\n` : '') +
-    `\n🏆 Top 5 Strong Stocks\n${top}\n\n` +
+    `\n🏆 Top 5 Strong Stocks\n${top}\n` +
+    `\n📉 Top 5 Weak Stocks\n${weak}\n\n` +
     `Poori list free mein dekho: https://karanwithmarket.vercel.app\n` +
+    `Instagram: @karansahu02 · Facebook: facebook.com/karansahu02\n` +
     `Ye seekhne ke liye hai, kharidne-bechne ki salah nahi.`;
 }
 
@@ -304,45 +307,62 @@ function drawShareCard(d) {
   x.fillStyle = '#0f1419'; x.fillRect(0, 0, 1080, 1350);
   x.strokeStyle = gold; x.lineWidth = 6; x.strokeRect(28, 28, 1024, 1294);
   x.textAlign = 'center';
-  x.fillStyle = gold; x.font = '800 58px system-ui, sans-serif';
-  x.fillText('marketwithkaran', 540, 118);
-  x.fillStyle = muted; x.font = '400 32px system-ui, sans-serif';
-  x.fillText('Read market with Karan · Nifty 500 momentum', 540, 166);
-  x.fillStyle = white; x.font = '700 36px system-ui, sans-serif';
-  x.fillText(`Data as of ${d.asOf}`, 540, 228);
-
-  x.fillStyle = '#171e26'; x.beginPath(); x.roundRect(90, 268, 900, 250, 28); x.fill();
-  x.strokeStyle = '#2a3542'; x.lineWidth = 2; x.stroke();
-  x.fillStyle = muted; x.font = '700 34px system-ui, sans-serif';
-  x.fillText('AAJ KA MARKET MOOD', 540, 332);
-  x.fillStyle = d.moodScore >= 70 ? green : d.moodScore >= 40 ? gold : red;
-  x.font = '800 84px system-ui, sans-serif';
-  x.fillText(`${d.moodLabel} ${d.moodEmoji} ${d.moodScore}/100`, 540, 428);
+  x.fillStyle = gold; x.font = '800 56px system-ui, sans-serif';
+  x.fillText('marketwithkaran', 540, 104);
   x.fillStyle = muted; x.font = '400 30px system-ui, sans-serif';
-  x.fillText(`${d.total} mein se ${d.adv} stocks upar · ${d.abovePct}% trend upar`, 540, 482);
+  x.fillText('Read market with Karan · Nifty 500 momentum', 540, 148);
+  x.fillStyle = white; x.font = '700 34px system-ui, sans-serif';
+  x.fillText(`Data as of ${d.asOf}`, 540, 202);
 
-  x.textAlign = 'left';
-  let y = 592;
-  x.font = '700 38px system-ui, sans-serif';
-  if (d.strongIndex) { x.fillStyle = green; x.fillText(`💪 Strong index: ${d.strongIndex.name}`, 110, y); y += 58; }
-  if (d.weakIndex) { x.fillStyle = red; x.fillText(`📉 Weak index: ${d.weakIndex.name}`, 110, y); y += 78; }
+  x.fillStyle = '#171e26'; x.beginPath(); x.roundRect(90, 230, 900, 200, 28); x.fill();
+  x.strokeStyle = '#2a3542'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = muted; x.font = '700 32px system-ui, sans-serif';
+  x.fillText('AAJ KA MARKET MOOD', 540, 288);
+  x.fillStyle = d.moodScore >= 70 ? green : d.moodScore >= 40 ? gold : red;
+  x.font = '800 78px system-ui, sans-serif';
+  x.fillText(`${d.moodLabel} ${d.moodEmoji} ${d.moodScore}/100`, 540, 372);
+  x.fillStyle = muted; x.font = '400 29px system-ui, sans-serif';
+  x.fillText(`${d.total} mein se ${d.adv} stocks upar · ${d.abovePct}% trend upar`, 540, 416);
 
-  x.fillStyle = white; x.font = '800 44px system-ui, sans-serif';
-  x.fillText('🏆 Top 5 Strong Stocks', 110, y); y += 66;
+  x.textAlign = 'left'; x.font = '700 36px system-ui, sans-serif';
+  if (d.strongIndex) { x.fillStyle = green; x.fillText(`💪 Strong index: ${d.strongIndex.name}`, 90, 492); }
+  if (d.weakIndex) { x.fillStyle = red; x.fillText(`📉 Weak index: ${d.weakIndex.name}`, 90, 544); }
+
+  // Gainers (left) and losers (right) side by side. Medals only for winners.
+  x.font = '800 38px system-ui, sans-serif';
+  x.fillStyle = green; x.fillText('🏆 Top 5 Strong', 90, 624);
+  x.fillStyle = red; x.fillText('📉 Top 5 Weak', 565, 624);
+  x.strokeStyle = '#2a3542'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(540, 648); x.lineTo(540, 928); x.stroke();
   const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
-  x.font = '700 40px system-ui, sans-serif';
+  x.font = '700 34px system-ui, sans-serif';
   d.topStrong.forEach((s, i) => {
-    x.fillStyle = white; x.fillText(`${medals[i]} ${s.symbol}`, 110, y);
+    const y = 690 + i * 56;
+    x.fillStyle = white; x.textAlign = 'left';
+    x.fillText(`${medals[i]} ${s.symbol}`, 90, y);
     x.fillStyle = muted; x.textAlign = 'right';
-    x.fillText(`Score ${Math.round(s.composite)} · 1M ${fmtPct(s.r1m)}`, 970, y);
-    x.textAlign = 'left'; y += 60;
+    x.fillText(`${Math.round(s.composite)}`, 505, y);
   });
+  d.topWeak.forEach((s, i) => {
+    const y = 690 + i * 56;
+    x.fillStyle = white; x.textAlign = 'left';
+    x.fillText(`${i + 1}. ${s.symbol}`, 565, y);
+    x.fillStyle = muted; x.textAlign = 'right';
+    x.fillText(`${Math.round(s.composite)}`, 990, y);
+  });
+  x.textAlign = 'center'; x.fillStyle = muted; x.font = '400 25px system-ui, sans-serif';
+  x.fillText('Naam ke saamne wala number = Score (zyada = zyada strong)', 540, 958);
 
-  x.textAlign = 'center';
-  x.fillStyle = gold; x.font = '800 38px system-ui, sans-serif';
-  x.fillText('karanwithmarket.vercel.app', 540, 1246);
+  x.fillStyle = white; x.font = '800 36px system-ui, sans-serif';
+  x.fillText('Follow me 👉', 540, 1024);
+  x.font = '700 34px system-ui, sans-serif';
+  x.fillStyle = gold;
+  x.fillText('Instagram: @karansahu02', 540, 1078);
+  x.fillText('Facebook: facebook.com/karansahu02', 540, 1130);
+  x.font = '800 38px system-ui, sans-serif';
+  x.fillText('karanwithmarket.vercel.app', 540, 1206);
   x.fillStyle = muted; x.font = '400 27px system-ui, sans-serif';
-  x.fillText('Seekhne ke liye hai, kharidne-bechne ki salah nahi.', 540, 1292);
+  x.fillText('Seekhne ke liye hai, kharidne-bechne ki salah nahi.', 540, 1256);
   return c;
 }
 
