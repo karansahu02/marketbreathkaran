@@ -235,3 +235,10 @@ table{font-size:12.5px}
 .topRow{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
 .topSym{font-weight:750}.topMeta{color:var(--muted);font-size:13px}
 @media(max-width:700px){.top5Wrap{grid-template-columns:1fr}.moodMain{font-size:18px}}
+
+/* Slimmer Market Mood line */
+.moodCard{padding:8px 14px;margin-top:10px}
+.moodMain{font-size:17px}
+.moodSub{font-size:12px;margin-top:3px}
+.moodNote{font-size:10px;margin-top:2px}
+@media(max-width:700px){.moodMain{font-size:15px}}
