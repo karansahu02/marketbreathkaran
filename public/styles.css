@@ -174,3 +174,37 @@ table{font-size:12.5px}
   .quickNav{overflow-x:auto;flex-wrap:nowrap}
   .quickNav a{white-space:nowrap}
 }
+
+/* Phone card view: each index/stock is a card, details stacked below the name */
+@media(max-width:700px){
+  .indicesWrap,.stocksWrap{max-height:none;overflow:visible;border:none;background:transparent}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+  tbody td{border:none;padding:4px 0;font-size:14px;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  tbody td:first-child{font-size:12px;color:var(--muted);justify-content:flex-start}
+  tbody td:nth-child(2){display:block;text-align:left;font-size:17px;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  /* Indices labels: Close,1W,1M,3M,6M,Excess */
+  #indicesTable td:nth-child(3)::before{content:"Close"}
+  #indicesTable td:nth-child(4)::before{content:"1 Week"}
+  #indicesTable td:nth-child(5)::before{content:"1 Month"}
+  #indicesTable td:nth-child(6)::before{content:"3 Months"}
+  #indicesTable td:nth-child(7)::before{content:"6 Months"}
+  #indicesTable td:nth-child(8)::before{content:"Excess vs Nifty 500"}
+  /* Stocks labels */
+  #stocksTable td:nth-child(3)::before{content:"RS"}
+  #stocksTable td:nth-child(4)::before{content:"Excess vs Nifty 500"}
+  #stocksTable td:nth-child(5)::before{content:"Score"}
+  #stocksTable td:nth-child(6)::before{content:"Close"}
+  #stocksTable td:nth-child(7)::before{content:"Day %"}
+  #stocksTable td:nth-child(8)::before{content:"1 Week"}
+  #stocksTable td:nth-child(9)::before{content:"1 Month"}
+  #stocksTable td:nth-child(10)::before{content:"3 Months"}
+  #stocksTable td:nth-child(11)::before{content:"6 Months"}
+  #stocksTable td:nth-child(12){display:block;text-align:left}
+  #stocksTable td:nth-child(12)::before{content:"Signals";display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+  #stocksTable td:nth-child(13){justify-content:flex-start}
+  #stocksTable td:nth-child(13)::before{content:"Watchlist";color:var(--muted);font-size:12px;align-self:center}
+  tbody td::before{color:var(--muted);font-size:13px;text-align:left}
+  .divider td{text-align:center;justify-content:center}
+}
