@@ -242,3 +242,6 @@ table{font-size:12.5px}
 .moodSub{font-size:12px;margin-top:3px}
 .moodNote{font-size:10px;margin-top:2px}
 @media(max-width:700px){.moodMain{font-size:15px}}
+
+.aboutBtn{display:inline-block;background:linear-gradient(180deg,#ffd34d,#f5b301);color:#141414;font-weight:800;font-size:14px;padding:8px 18px;border-radius:999px;text-decoration:none}
+.aboutBtn:hover{opacity:.9}
