@@ -151,3 +151,26 @@ table{font-size:12.5px}
 
 .pill{display:inline-block;margin:2px 3px 2px 0;white-space:nowrap}
 .star{font-size:20px;padding:4px 8px}
+
+/* Phone version: auto-applies on small screens, no separate site needed */
+@media(max-width:700px){
+  body{font-size:14px}
+  .wrap{padding:10px}
+  header{flex-direction:column;align-items:flex-start;gap:10px}
+  h1{font-size:24px}
+  .headRight{align-items:flex-start;width:100%}
+  .social a{width:42px;height:42px;font-size:20px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat .v{font-size:18px}
+  .controls{flex-direction:column;align-items:stretch}
+  .controls input,.controls select{max-width:none;width:100%}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  .tabs button{white-space:nowrap}
+  th,td{padding:7px 6px;font-size:12px}
+  .indicesWrap{max-height:340px}
+  .stocksWrap{max-height:70vh}
+  .about{flex-direction:column}
+  .about img{width:100%;height:auto}
+  .quickNav{overflow-x:auto;flex-wrap:nowrap}
+  .quickNav a{white-space:nowrap}
+}
