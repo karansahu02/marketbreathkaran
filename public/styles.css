@@ -217,3 +217,21 @@ table{font-size:12.5px}
   #indicesTable td,#stocksTable td{white-space:nowrap}
   #indicesTable td:nth-child(2),#stocksTable td:nth-child(2){white-space:normal}
 }
+
+/* Attractive index cards + Market Mood + Top 5 */
+.indexStat{background:linear-gradient(135deg,var(--card),rgba(245,179,1,.14));border:1px solid rgba(245,179,1,.45)}
+.indexStat .v{font-size:26px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.retChip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.15)}
+.retChip.up{color:#22c55e}.retChip.down{color:#ef4444}
+.moodCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:center}
+.moodMain{font-size:21px}
+.moodScore{font-weight:800;color:#f5b301}
+.moodSub{color:var(--muted);font-size:13px;margin-top:5px}
+.moodNote{color:var(--muted);font-size:11px;margin-top:4px}
+.top5Wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.topCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.topCard h3{margin:0 0 8px;font-size:15px}
+.topRow{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
+.topSym{font-weight:750}.topMeta{color:var(--muted);font-size:13px}
+@media(max-width:700px){.top5Wrap{grid-template-columns:1fr}.moodMain{font-size:18px}}

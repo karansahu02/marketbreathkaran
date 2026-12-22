@@ -71,13 +71,33 @@ function signals(s) {
 function render() {
   const b = snapshot.benchmark;
   const n50 = snapshot.indices.find(i => i.name === 'Nifty 50');
-  $('benchmarkStats').innerHTML = [
-    ['Data as of', snapshot.asOf, 'Last trading session'],
-    ['Nifty 50', n50 ? n50.close.toLocaleString('en-IN') : '—', n50 ? `1W ${fmtPct(n50.r1w)} · 1M ${fmtPct(n50.r1m)} · 3M ${fmtPct(n50.r3m)} · 6M ${fmtPct(n50.r6m)}` : ''],
-    ['Nifty 500', b.close.toLocaleString('en-IN'), `1W ${fmtPct(b.r1w)} · 1M ${fmtPct(b.r1m)} · 3M ${fmtPct(b.r3m)} · 6M ${fmtPct(b.r6m)}`],
-    ['Stocks ranked', snapshot.coverage.stocksRanked, `${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions`],
-    ['F&O stocks', snapshot.fnoStocks?.length || '—', 'Futures & Options segment'],
-  ].map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  const chip = (label, val) => `<span class="retChip ${val === null ? '' : val >= 0 ? 'up' : 'down'}">${label} ${fmtPct(val)}</span>`;
+  const indexCard = (name, x) => `<div class="stat indexStat"><div class="k">${name}</div>
+    <div class="v">${x ? x.close.toLocaleString('en-IN') : '—'}</div>
+    <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
+  $('benchmarkStats').innerHTML =
+    `<div class="stat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
+    indexCard('Nifty 50', n50) + indexCard('Nifty 500', b) +
+    `<div class="stat"><div class="k">Stocks ranked</div><div class="v">${snapshot.coverage.stocksRanked}</div><div class="s">${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions</div></div>` +
+    `<div class="stat"><div class="k">F&O stocks</div><div class="v">${snapshot.fnoStocks?.length || '—'}</div><div class="s">Futures & Options segment</div></div>`;
+
+  // Market Mood: advances, % above 50DMA, % beating Nifty 500 in 1M
+  const all = snapshot.stocks;
+  const adv = all.filter(x => x.dayChangePct > 0).length;
+  const above = all.filter(x => x.above50dma === true).length;
+  const beat = all.filter(x => x.r1m !== null && b.r1m !== null && x.r1m > b.r1m).length;
+  const moodScore = Math.round((adv / all.length + above / all.length + beat / all.length) / 3 * 100);
+  const mood = moodScore >= 70 ? ['Strong', '🟢', 'moodStrong'] : moodScore >= 40 ? ['Sideways', '🟡', 'moodSide'] : ['Weak', '🔴', 'moodWeak'];
+  $('marketMood').innerHTML = `<div class="moodMain ${mood[2]}">Aaj ka Market Mood: <strong>${mood[0]} ${mood[1]}</strong> <span class="moodScore">${moodScore}/100</span></div>
+    <div class="moodSub">${all.length} mein se ${adv} stocks upar band hue · ${Math.round(above / all.length * 100)}% stocks trend mein upar hain · ${Math.round(beat / all.length * 100)}% stocks Nifty 500 ko hara rahe hain (1 month)</div>
+    <div class="moodNote">Ye sirf market ki haalat hai, kharidne-bechne ki salah nahi.</div>`;
+
+  // Top 5 strong / weak by composite score
+  const byScore = [...all].filter(x => x.composite !== null).sort((a, c) => c.composite - a.composite);
+  const topRow = x => `<div class="topRow"><span class="topSym">${esc(x.symbol)}</span><span class="topMeta">Score ${Math.round(x.composite)} · 1M ${fmtPct(x.r1m)}</span></div>`;
+  $('top5').innerHTML =
+    `<div class="topCard"><h3>💪 Top 5 Strong Stocks</h3>${byScore.slice(0, 5).map(topRow).join('')}</div>` +
+    `<div class="topCard"><h3>📉 Top 5 Weak Stocks</h3>${byScore.slice(-5).reverse().map(topRow).join('')}</div>`;
 
   // Indices
   // All indices, automatically best performing at the top, worst at the bottom.

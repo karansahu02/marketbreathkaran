@@ -41,6 +41,8 @@
 
   <div id="app" class="hidden">
     <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
+    <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
+    <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
 
     <nav class="quickNav" aria-label="Quick jump">
       <a href="#indicesSection">📊 Indices</a>
@@ -131,7 +133,7 @@
       <h2>How it works</h2>
       <ol>
         <li><strong>Universe:</strong> the current official NSE Nifty 500 constituent list (symbol, company, sector).</li>
-        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday at 7:30&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
+        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening at 6:57, 7:25 and 7:55&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
         <li><strong>Momentum:</strong> returns over 5, 21, 63 and 126 <em>trading sessions</em> (1W/1M/3M/6M): <code>(latest close ÷ close that many sessions ago − 1) × 100</code>. If that exact day’s price is missing, the value is shown as “—”, never estimated.</li>
         <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
         <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
