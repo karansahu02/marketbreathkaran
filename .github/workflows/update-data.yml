@@ -4,9 +4,11 @@ on:
   schedule:
     # 14:00 UTC = 19:30 IST, Monday-Friday (after NSE market close).
     # GitHub schedules can start a few minutes late when GitHub is busy.
-    - cron: "27 13 * * 1-5"
-    - cron: "55 13 * * 1-5"
-    - cron: "25 14 * * 1-5"
+     - cron: '7 12 * * 1-5'
+     - cron: '37 12 * * 1-5'
+     - cron: '7 13 * * 1-5'
+     - cron: '37 13 * * 1-5'
+    
   workflow_dispatch: {}
 
 permissions:
