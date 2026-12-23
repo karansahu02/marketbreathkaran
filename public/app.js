@@ -215,7 +215,7 @@ async function init() {
     return;
   }
   $('app').classList.remove('hidden');
-  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-update weekdays 6:57, 7:25 aur 7:55 pm IST`;
+  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-update weekdays shaam 5:37 pm se IST`;
   $('sourceLine').textContent = `Source: ${snapshot.source} Last generated: ${new Date(snapshot.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST.`;
   const sectors = [...new Set(snapshot.stocks.map(s => s.industry))].sort();
   $('sector').innerHTML = '<option value="">All sectors</option>' + sectors.map(s => `<option>${esc(s)}</option>`).join('');

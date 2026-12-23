@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
+<!-- Google Analytics (marketwithkaran) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-T57K4RSQ17"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-T57K4RSQ17');
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>marketwithkaran — Read market with Karan</title>
@@ -145,7 +154,7 @@
       <h2>How it works</h2>
       <ol>
         <li><strong>Universe:</strong> the current official NSE Nifty 500 constituent list (symbol, company, sector).</li>
-        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening at 6:57, 7:25 and 7:55&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
+        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening from 5:37&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
         <li><strong>Momentum:</strong> returns over 5, 21, 63 and 126 <em>trading sessions</em> (1W/1M/3M/6M): <code>(latest close ÷ close that many sessions ago − 1) × 100</code>. If that exact day’s price is missing, the value is shown as “—”, never estimated.</li>
         <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
         <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
