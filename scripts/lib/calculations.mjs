@@ -59,6 +59,72 @@ export function averageTurnoverCr(rows) {
   return values.reduce((a, b) => a + b, 0) / values.length;
 }
 
+// EMA series aligned to closes. Missing closes carry the previous EMA forward;
+// values before the first real close stay null.
+export function emaSeries(closes, period) {
+  const k = 2 / (period + 1);
+  let ema = null;
+  return closes.map(close => {
+    if (!finite(close)) return ema;
+    ema = ema === null ? close : close * k + ema * (1 - k);
+    return ema;
+  });
+}
+
+// Karan's trend rule: price above a rising 10 EMA > 21 EMA > 50 EMA stack.
+// Needs enough history for the 50 EMA to mean something.
+export function emaStackInfo(rows) {
+  const closes = rows.map(r => r ? r[0] : null);
+  const finiteCloses = closes.filter(finite).length;
+  const close = closes.at(-1);
+  if (!finite(close) || finiteCloses < 70) return { ema10DistPct: null, emaStack: null };
+  const e10 = emaSeries(closes, 10), e21 = emaSeries(closes, 21), e50 = emaSeries(closes, 50);
+  const rising = s => finite(s.at(-1)) && finite(s.at(-6)) && s.at(-1) > s.at(-6);
+  return {
+    ema10DistPct: finite(e10.at(-1)) && e10.at(-1) !== 0 ? (close / e10.at(-1) - 1) * 100 : null,
+    emaStack: close > e10.at(-1) && e10.at(-1) > e21.at(-1) && e21.at(-1) > e50.at(-1) && rising(e10) && rising(e21),
+  };
+}
+
+// Tightness measured against the stock's own ADR: 15-session high-low range %
+// divided by ADR %. About 3.5 or lower counted as tight in the backtest study.
+export function tightnessRatio(rows, adrPct) {
+  const close = rows.at(-1)?.[0];
+  const slice = rows.slice(-15).filter(r => r && finite(r[1]) && finite(r[2]));
+  if (!finite(close) || close === 0 || !finite(adrPct) || adrPct === 0 || slice.length < 13) return null;
+  const rangePct = (Math.max(...slice.map(r => r[1])) - Math.min(...slice.map(r => r[2]))) / close * 100;
+  return rangePct / adrPct;
+}
+
+// Volume dry-up: average volume of the last 5 sessions vs the last 50.
+// Below 0.8 means recent volume has dried up versus its normal level.
+export function volumeDryRatio(rows) {
+  const vols = rows.map(r => r ? r[3] : null);
+  const avg = (slice, minCount) => {
+    const v = slice.filter(finite);
+    return v.length >= minCount ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const recent = avg(vols.slice(-5), 4), normal = avg(vols.slice(-50), 40);
+  return finite(recent) && finite(normal) && normal !== 0 ? recent / normal : null;
+}
+
+export function medianTurnoverCr(rows) {
+  const values = rows.slice(-20).filter(r => r && finite(r[4])).map(r => r[4] / 100).sort((a, b) => a - b);
+  if (values.length < 15) return null;
+  const mid = Math.floor(values.length / 2);
+  return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+// Setup quality for ranking the Tight Watchlist: dry volume and a calm
+// pullback zone near the 10 EMA rank first, not the biggest past return.
+export function watchlistQuality(stock) {
+  let score = 0;
+  if (finite(stock.volumeDryRatio)) score += stock.volumeDryRatio < 0.8 ? 2 : stock.volumeDryRatio < 1 ? 1 : 0;
+  if (finite(stock.ema10DistPct)) score += stock.ema10DistPct >= 0 && stock.ema10DistPct <= 3 ? 2 : stock.ema10DistPct <= 5 ? 1 : 0;
+  if (finite(stock.tightRatio) && stock.tightRatio <= 3) score += 1;
+  return score;
+}
+
 export function isBurst(rows, index = rows.length - 1) {
   if (index <= 0 || index >= rows.length) return false;
   const today = rows[index], prev = rows[index - 1];
@@ -124,6 +190,8 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
     const r = returnsFor(closes);
     const outperformCount = PERIODS.filter(p => finite(r[p.key]) && finite(benchmarkReturns[p.key]) && r[p.key] > benchmarkReturns[p.key]).length;
     const ma50 = movingAverage(closes, 50, 45);
+    const adrPct = averageDailyRangePct(rows);
+    const emaInfo = emaStackInfo(rows);
     return {
       symbol, company, industry,
       close: round(close, 2),
@@ -132,8 +200,15 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       outperformCount,
       above50dma: finite(close) && finite(ma50) ? close > ma50 : null,
       dist52wHighPct: round(distanceFrom52WeekHigh(close, highs)),
-      adrPct: round(averageDailyRangePct(rows)),
+      adrPct: round(adrPct),
       avgTurnoverCr: round(averageTurnoverCr(rows)),
+      medianTurnoverCr: round(medianTurnoverCr(rows)),
+      ema10DistPct: round(emaInfo.ema10DistPct),
+      emaStack: emaInfo.emaStack,
+      tightRatio: round(tightnessRatio(rows, adrPct)),
+      volumeDryRatio: round(volumeDryRatio(rows)),
+      watchlist: false,
+      watchlistRank: null,
       burstToday: isBurst(rows),
       burst5d: burstWithinLast5(rows),
     };
@@ -141,6 +216,23 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
 
   for (const p of PERIODS) assignRs(stocks, p.key, 'rs' + p.key.slice(1));
   for (const stock of stocks) stock.composite = round(compositeScore(stock), 2);
+
+  // Tight Watchlist (study list, not a buy list). Rule from the entry-timing
+  // backtest: 6M leader (RS 80+) near its 52-week high, liquid, price above a
+  // rising 10 > 21 > 50 EMA stack, ADR 4%+, and a tight 15-session base
+  // (range <= about 3.5x its own ADR). Ranked by setup quality, capped at 10.
+  const watchlist = stocks.filter(s =>
+    finite(s.rs6m) && s.rs6m >= 80 &&
+    finite(s.dist52wHighPct) && s.dist52wHighPct >= -15 &&
+    finite(s.medianTurnoverCr) && s.medianTurnoverCr > 5 &&
+    s.emaStack === true &&
+    finite(s.adrPct) && s.adrPct >= 4 &&
+    finite(s.tightRatio) && s.tightRatio <= 3.5)
+    .sort((a, b) => watchlistQuality(b) - watchlistQuality(a)
+      || a.tightRatio - b.tightRatio || b.rs6m - a.rs6m)
+    .slice(0, 10);
+  watchlist.forEach((stock, i) => { stock.watchlist = true; stock.watchlistRank = i + 1; });
+
   stocks.sort((a, b) => (b.composite ?? -Infinity) - (a.composite ?? -Infinity));
 
   return {
@@ -165,6 +257,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       withR1m: stocks.filter(s => finite(s.r1m)).length,
       withR3m: stocks.filter(s => finite(s.r3m)).length,
       withR6m: stocks.filter(s => finite(s.r6m)).length,
+      watchlistCount: watchlist.length,
     },
     indices,
     fnoStocks,

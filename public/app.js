@@ -103,6 +103,58 @@ function render() {
     `<div class="topCard"><h3>💪 Top 5 Strong Stocks</h3>${topStrong.map((x, i) => topRow(x, i < 3 ? medals[i] : '')).join('')}</div>` +
     `<div class="topCard"><h3>📉 Top 5 Weak Stocks</h3>${topWeak.map(x => topRow(x)).join('')}</div>`;
 
+  // Tight Watchlist: strict rule-based study list from the snapshot.
+  // Ranked by setup quality in the data script, not by past return.
+  const tight = all.filter(x => x.watchlist === true)
+    .sort((a, c) => (a.watchlistRank ?? 99) - (c.watchlistRank ?? 99));
+  const hasWatchlistData = all.some(x => 'watchlist' in x);
+  const tightBadges = x => {
+    const badges = [];
+    if (x.volumeDryRatio !== null && x.volumeDryRatio !== undefined) {
+      if (x.volumeDryRatio < 0.8) badges.push('<span class="pill sigUp" title="Recent 5-day volume is well below its 50-day average">Volume Dry</span>');
+      else if (x.volumeDryRatio < 1) badges.push('<span class="pill" title="Recent volume is slightly below its 50-day average">Volume almost dry</span>');
+      else badges.push('<span class="pill" title="Recent volume is not below its 50-day average">Volume not dry</span>');
+    }
+    if (x.ema10DistPct !== null && x.ema10DistPct !== undefined) {
+      if (x.ema10DistPct >= 0 && x.ema10DistPct <= 3) badges.push('<span class="pill sigUp" title="Price is 0-3% above its 10 EMA: a calm pullback zone">Pullback Zone</span>');
+      else if (x.ema10DistPct > 3) badges.push('<span class="pill" title="Price is more than 3% above its 10 EMA">Away from 10 EMA</span>');
+    }
+    badges.push('<span class="pill sigAdrHigh" title="ADR 4% or more: bigger daily moves, size positions with care">ADR 4%+</span>');
+    return badges.join('');
+  };
+  const tightCard = x => `<div class="tightCard${x.watchlistRank === 1 ? ' tightFirst' : ''}">
+      <div class="tightRow">
+        <div><div class="tightSym"><span class="tightRank">#${x.watchlistRank}</span>${esc(x.symbol)}</div>
+        <div class="company">${esc(x.company)}</div></div>
+        <div class="tightClose">₹${x.close.toLocaleString('en-IN')}<small>Close</small></div>
+      </div>
+      <div class="tightGrid">
+        <div><div class="k">6 Month</div><div class="v ${x.r6m >= 0 ? 'pos' : 'neg'}">${fmtPct(x.r6m)}</div></div>
+        <div><div class="k">ADR</div><div class="v">${x.adrPct === null ? '—' : x.adrPct.toFixed(1) + '%'}</div></div>
+        <div><div class="k">Tight</div><div class="v">${x.tightRatio === null ? '—' : x.tightRatio.toFixed(1) + 'x'}</div></div>
+        <div><div class="k">From 10 EMA</div><div class="v">${fmtPct(x.ema10DistPct)}</div></div>
+        <div><div class="k">52W High</div><div class="v">${fmtPct(x.dist52wHighPct)}</div></div>
+      </div>
+      <div>${tightBadges(x)}</div>
+    </div>`;
+  $('tightWatchlist').innerHTML = `
+    <div class="tightHead">
+      <h2>Tight <span>Watchlist</span></h2>
+      <span class="badge">${hasWatchlistData ? `${tight.length} stock${tight.length === 1 ? '' : 's'} · Data as of ${esc(snapshot.asOf)}` : 'Starts with the next data update'}</span>
+    </div>
+    <p class="note tightSub">Leader + high ADR + tight base. This is a watchlist, not a buy list.</p>
+    <div class="tightRule">
+      <div><b>1 · Leader</b>Top 6-month group, near its 52-week high</div>
+      <div><b>2 · Strength</b>ADR 4%+ and 10 EMA &gt; 21 EMA &gt; 50 EMA, rising</div>
+      <div><b>3 · Tight base</b>15-day range small for its own ADR, volume drying up</div>
+    </div>
+    ${!hasWatchlistData
+      ? '<div class="tightEmpty">The watchlist will appear after the next evening data update.</div>'
+      : tight.length
+        ? tight.map(tightCard).join('')
+        : '<div class="tightEmpty"><strong>No stock passes every rule today.</strong> The watchlist is empty — that is also a signal. Do not force a trade.</div>'}
+    <p class="note">Updates with the evening data. Education only, not buy or sell advice. High ADR stocks move fast in both directions — study the chart, catalyst and risk first.</p>`;
+
   // Data for the daily share card (same numbers as shown on the page)
   const idxByStrength = snapshot.indices.filter(x => ALLOWED_INDICES.includes(x.name))
     .sort((a, c) => (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity));
@@ -215,7 +267,7 @@ async function init() {
     return;
   }
   $('app').classList.remove('hidden');
-  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · auto-update weekdays shaam 5:37 pm se IST`;
+  $('updateBadge').textContent = `Data as of ${snapshot.asOf} · updated weekday evenings IST`;
   $('sourceLine').textContent = `Source: ${snapshot.source} Last generated: ${new Date(snapshot.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST.`;
   const sectors = [...new Set(snapshot.stocks.map(s => s.industry))].sort();
   $('sector').innerHTML = '<option value="">All sectors</option>' + sectors.map(s => `<option>${esc(s)}</option>`).join('');

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   periodReturn, assignRs, movingAverage, distanceFrom52WeekHigh,
   averageDailyRangePct, averageTurnoverCr, isBurst, burstWithinLast5, buildSnapshot,
+  emaSeries, emaStackInfo, tightnessRatio, volumeDryRatio, medianTurnoverCr, watchlistQuality,
 } from '../scripts/lib/calculations.mjs';
 
 // Fixture data only — invented numbers for testing formulas, NOT market data.
@@ -99,4 +100,50 @@ test('buildSnapshot attaches index constituents and coverage count', () => {
   assert.deepEqual(snap.indices.find(i => i.name === 'Nifty Pharma').constituents, ['AAA', 'ZZZ']);
   assert.equal(snap.indices.find(i => i.name === 'Nifty Bank').constituents, undefined);
   assert.equal(snap.coverage.indicesWithConstituents, 1);
+});
+
+test('EMA, tightness, volume dry-up and median turnover', () => {
+  const ema = emaSeries([100, 110, 120], 10);
+  assert.equal(ema[0], 100);
+  assert.ok(ema[2] > ema[1] && ema[1] > ema[0]);
+  // 15 sessions in a 290-310 range around close 300: range 6.67%, ADR 5% -> ratio 1.33
+  const tightRows = Array.from({ length: 15 }, () => row(300, 310, 290, 1000, 10000));
+  assert.ok(Math.abs(tightnessRatio(tightRows, 5) - 1.3333) < 0.001);
+  assert.equal(tightnessRatio(tightRows.slice(0, 10), 5), null);
+  const volRows = [...Array.from({ length: 45 }, () => row(100, 100, 100, 1000)),
+                   ...Array.from({ length: 5 }, () => row(100, 100, 100, 500))];
+  assert.ok(volumeDryRatio(volRows) < 0.8);
+  assert.equal(medianTurnoverCr(Array.from({ length: 20 }, () => row(100, 100, 100, 1000, 10000))), 100);
+  assert.equal(watchlistQuality({ volumeDryRatio: 0.5, ema10DistPct: 1.5, tightRatio: 2.5 }), 5);
+  assert.equal(watchlistQuality({ volumeDryRatio: 1.2, ema10DistPct: 4.7, tightRatio: 2.5 }), 2);
+});
+
+test('buildSnapshot Tight Watchlist selects only strict qualifiers, ranked by quality', () => {
+  const sessions = Array.from({ length: 269 }, (_, i) => `s${i}`);
+  // AAA: long rise, then a flat tight base with wide daily range (ADR 5%) and dry volume.
+  const aaaRows = sessions.map((_, i) => {
+    if (i < 240) { const c = 100 + i * (200 / 239); return row(c, c * 1.025, c * 0.975, 1000, 10000); }
+    return row(300, 307.5, 292.5, i >= 264 ? 500 : 1000, 10000);
+  });
+  const flatRows = sessions.map(() => row(50, 50.5, 49.5, 1000, 10000));
+  const snap = buildSnapshot({
+    sessions,
+    constituents: [
+      { symbol: 'AAA', company: 'A Ltd', industry: 'Test' },
+      { symbol: 'BBB', company: 'B Ltd', industry: 'Test' },
+      { symbol: 'CCC', company: 'C Ltd', industry: 'Test' },
+      { symbol: 'DDD', company: 'D Ltd', industry: 'Test' },
+      { symbol: 'EEE', company: 'E Ltd', industry: 'Test' },
+    ],
+    stockRows: { AAA: aaaRows, BBB: flatRows, CCC: flatRows, DDD: flatRows, EEE: flatRows },
+    indexCloses: { 'Nifty 500': sessions.map(() => 1000) },
+    generatedAt: '2026-01-01T00:00:00Z',
+  });
+  const aaa = snap.stocks.find(s => s.symbol === 'AAA');
+  assert.equal(aaa.emaStack, true);
+  assert.ok(aaa.adrPct >= 4 && aaa.tightRatio <= 3.5 && aaa.volumeDryRatio < 0.8);
+  assert.equal(aaa.watchlist, true);
+  assert.equal(aaa.watchlistRank, 1);
+  assert.equal(snap.coverage.watchlistCount, 1);
+  assert.equal(snap.stocks.filter(s => s.watchlist).length, 1);
 });

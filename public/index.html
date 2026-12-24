@@ -63,8 +63,10 @@
     </section>
     <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
     <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
+    <section class="card tightWrap" id="tightWatchlist" aria-label="Tight Watchlist"></section>
 
     <nav class="quickNav" aria-label="Quick jump">
+      <a href="#tightWatchlist">🎯 Tight Watchlist</a>
       <a href="#indicesSection">📊 Indices</a>
       <a href="#stocksSection">📈 Stocks</a>
       <a href="#how">❓ How it works</a>
@@ -154,12 +156,13 @@
       <h2>How it works</h2>
       <ol>
         <li><strong>Universe:</strong> the current official NSE Nifty 500 constituent list (symbol, company, sector).</li>
-        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening from 5:37&nbsp;pm IST after market close. Weekends/holidays keep the last trading day.</li>
+        <li><strong>Daily prices:</strong> official NSE end-of-day files — equity bhavcopy and index closes — fetched automatically every weekday evening IST after market close. Weekends/holidays keep the last trading day.</li>
         <li><strong>Momentum:</strong> returns over 5, 21, 63 and 126 <em>trading sessions</em> (1W/1M/3M/6M): <code>(latest close ÷ close that many sessions ago − 1) × 100</code>. If that exact day’s price is missing, the value is shown as “—”, never estimated.</li>
         <li><strong>Outperforming:</strong> Excess = stock return − Nifty 500 return over the same period. Positive means the stock beat the index.</li>
         <li><strong>RS (1–99):</strong> percentile rank of the stock’s return among all Nifty 500 stocks in that period. 99 = strongest.</li>
         <li><strong>Score:</strong> average RS across the four periods + 3 points for each period the stock beat the index (maximum 111). Leaders are ranked by Score.</li>
         <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); High ADR stocks move more each day, so position size and stop distance need extra care.</li>
+        <li><strong>Tight Watchlist:</strong> a strict study list, not a buy list. A stock must be a 6-month leader (RS 80 or higher) within 15% of its 52-week high, liquid (median turnover above ₹5 crore/day), trading above a rising 10 EMA &gt; 21 EMA &gt; 50 EMA stack, with ADR of 4% or more and a tight 15-session base — its 15-session high–low range no more than about 3.5 times its own ADR. Names are ranked by setup quality: dry recent volume and a calm position near the 10 EMA rank first, not the biggest past return. Most days only a few stocks qualify, and some days none do — an empty watchlist is also information.</li>
       </ol>
       <h3>Daily routine</h3>
       <p>Check the leading indices first, then the Leaders tab for 4/4 stocks, apply liquidity and 50DMA filters, save candidates to your watchlist (stored only in your own browser), and study the chart, catalyst and risk before considering any trade.</p>
