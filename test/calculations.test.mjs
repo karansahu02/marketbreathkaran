@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   periodReturn, assignRs, movingAverage, distanceFrom52WeekHigh,
   averageDailyRangePct, averageTurnoverCr, isBurst, burstWithinLast5, buildSnapshot,
-  emaSeries, emaStackInfo, tightnessRatio, volumeDryRatio, medianTurnoverCr, watchlistQuality,
+  emaSeries, emaStackInfo, tightnessRatio, volumeDryRatio, medianTurnoverCr, watchlistQuality, higherLows,
 } from '../scripts/lib/calculations.mjs';
 
 // Fixture data only — invented numbers for testing formulas, NOT market data.
@@ -146,4 +146,47 @@ test('buildSnapshot Tight Watchlist selects only strict qualifiers, ranked by qu
   assert.equal(aaa.watchlistRank, 1);
   assert.equal(snap.coverage.watchlistCount, 1);
   assert.equal(snap.stocks.filter(s => s.watchlist).length, 1);
+});
+
+test('higherLows needs last-5 low above prior-5 low', () => {
+  const rising = [...Array.from({ length: 5 }, () => row(100, 102, 90)), ...Array.from({ length: 5 }, () => row(100, 102, 95))];
+  assert.equal(higherLows(rising), true);
+  const flat = Array.from({ length: 10 }, () => row(100, 102, 95));
+  assert.equal(higherLows(flat), false);
+  assert.equal(higherLows(flat.slice(0, 9)), null);
+});
+
+test('buildSnapshot Qullamaggie selects only full-rule qualifiers', () => {
+  const sessions = Array.from({ length: 269 }, (_, i) => `s${i}`);
+  // AAA: long rise, then tight base at 300 with rising lows in last 10 sessions,
+  // wide daily range (ADR ~4.5%), liquid (turnover 100cr/day), dry volume.
+  const aaaRows = sessions.map((_, i) => {
+    if (i < 240) { const c = 100 + i * (200 / 239); return row(c, c * 1.025, c * 0.975, 1000, 10000); }
+    const low = i >= 259 ? 290 + (i - 259) * 0.8 : 292.5;
+    return row(300, 307.5, low, i >= 264 ? 500 : 1000, 10000);
+  });
+  // BBB: same shape but illiquid (turnover 1cr/day) -> must fail Qullamaggie.
+  const bbbRows = aaaRows.map((r, i) => i >= 240 ? [r[0] * 0.96, r[1] * 0.96, r[2] * 0.96, r[3], 100] : [r[0], r[1], r[2], r[3], 100]);
+  const flatRows = sessions.map(() => row(50, 50.5, 49.5, 1000, 10000));
+  const snap = buildSnapshot({
+    sessions,
+    constituents: [
+      { symbol: 'AAA', company: 'A Ltd', industry: 'Test' },
+      { symbol: 'BBB', company: 'B Ltd', industry: 'Test' },
+      { symbol: 'CCC', company: 'C Ltd', industry: 'Test' },
+      { symbol: 'DDD', company: 'D Ltd', industry: 'Test' },
+      { symbol: 'EEE', company: 'E Ltd', industry: 'Test' },
+    ],
+    stockRows: { AAA: aaaRows, BBB: bbbRows, CCC: flatRows, DDD: flatRows, EEE: flatRows },
+    indexCloses: { 'Nifty 500': sessions.map(() => 1000) },
+    generatedAt: '2026-01-01T00:00:00Z',
+  });
+  const aaa = snap.stocks.find(s => s.symbol === 'AAA');
+  const bbb = snap.stocks.find(s => s.symbol === 'BBB');
+  assert.equal(aaa.higherLows, true);
+  assert.equal(aaa.qullamaggie, true);
+  assert.equal(aaa.qullamaggieRank, 1);
+  assert.equal(bbb.qullamaggie, false);
+  assert.equal(snap.coverage.qullamaggieCount, 1);
+  assert.equal(snap.stocks.filter(s => s.qullamaggie).length, 1);
 });

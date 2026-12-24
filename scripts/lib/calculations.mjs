@@ -108,6 +108,14 @@ export function volumeDryRatio(rows) {
   return finite(recent) && finite(normal) && normal !== 0 ? recent / normal : null;
 }
 
+// Higher lows in the base: the lowest low of the last 5 sessions is above
+// the lowest low of the 5 sessions before that (Qullamaggie-style base).
+export function higherLows(rows) {
+  const lows = rows.slice(-10).map(r => r ? r[2] : null);
+  if (lows.length < 10 || !lows.every(finite)) return null;
+  return Math.min(...lows.slice(5)) > Math.min(...lows.slice(0, 5));
+}
+
 export function medianTurnoverCr(rows) {
   const values = rows.slice(-20).filter(r => r && finite(r[4])).map(r => r[4] / 100).sort((a, b) => a - b);
   if (values.length < 15) return null;
@@ -209,8 +217,11 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       emaStack: emaInfo.emaStack,
       tightRatio: round(tightnessRatio(rows, adrPct)),
       volumeDryRatio: round(volumeDryRatio(rows)),
+      higherLows: higherLows(rows),
       watchlist: false,
       watchlistRank: null,
+      qullamaggie: false,
+      qullamaggieRank: null,
       burstToday: isBurst(rows),
       burst5d: burstWithinLast5(rows),
     };
@@ -234,6 +245,33 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       || a.tightRatio - b.tightRatio || b.rs6m - a.rs6m)
     .slice(0, 6);
   watchlist.forEach((stock, i) => { stock.watchlist = true; stock.watchlistRank = i + 1; });
+
+  // Qullamaggie (India-adapted) study list, not a buy list. His US rules:
+  // top gainer scans (1M/3M/6M), high ADR, liquid, tight base with higher
+  // lows surfing a rising 10/20-day average, buy the breakout, never chase.
+  // India adaptation: RS 90+ in any of 1M/3M/6M (his top ~7% is RS 93+;
+  // RS 90 keeps a usable Nifty 500 list), ADR 4%+ (his 5-6% leaves almost
+  // no liquid Indian names), median turnover Rs 10 crore/day or more,
+  // within 15% of the 52-week high, price above a rising 10 > 21 > 50 EMA
+  // stack but not extended (no more than one ADR above the 10 EMA), tight
+  // 15-session base (<= 3.5x ADR) with higher lows, and not already up more
+  // than two-thirds of its ADR today (that would be chasing tomorrow).
+  // Ranked by setup quality, capped at 9 (three rows of three cards).
+  const qullamaggie = stocks.filter(s =>
+    [s.rs1m, s.rs3m, s.rs6m].some(rs => finite(rs) && rs >= 90) &&
+    finite(s.adrPct) && s.adrPct >= 4 &&
+    finite(s.medianTurnoverCr) && s.medianTurnoverCr >= 10 &&
+    finite(s.dist52wHighPct) && s.dist52wHighPct >= -15 &&
+    s.emaStack === true &&
+    finite(s.ema10DistPct) && s.ema10DistPct >= 0 && s.ema10DistPct <= s.adrPct &&
+    finite(s.tightRatio) && s.tightRatio <= 3.5 &&
+    s.higherLows === true &&
+    finite(s.dayChangePct) && s.dayChangePct <= (2 / 3) * s.adrPct)
+    .sort((a, b) => watchlistQuality(b) - watchlistQuality(a)
+      || Math.max(b.rs1m ?? 0, b.rs3m ?? 0, b.rs6m ?? 0) - Math.max(a.rs1m ?? 0, a.rs3m ?? 0, a.rs6m ?? 0)
+      || a.tightRatio - b.tightRatio)
+    .slice(0, 9);
+  qullamaggie.forEach((stock, i) => { stock.qullamaggie = true; stock.qullamaggieRank = i + 1; });
 
   stocks.sort((a, b) => (b.composite ?? -Infinity) - (a.composite ?? -Infinity));
 
@@ -261,6 +299,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       withR3m: stocks.filter(s => finite(s.r3m)).length,
       withR6m: stocks.filter(s => finite(s.r6m)).length,
       watchlistCount: watchlist.length,
+      qullamaggieCount: qullamaggie.length,
     },
     indices,
     fnoStocks,

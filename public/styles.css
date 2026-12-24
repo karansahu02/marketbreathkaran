@@ -350,7 +350,7 @@ section[id]{scroll-margin-top:84px}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding:18px 16px}.heroTitle{font-size:25px}}
 
 /* Option tiles */
-.optTiles{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin-top:14px}
+.optTiles{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin-top:14px}
 .optTile{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 4px 11px;font-size:12px;font-weight:750;color:var(--text);text-decoration:none;cursor:pointer;font-family:inherit;text-align:center;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
 .optTile:hover{border-color:var(--accent);transform:translateY(-2px)}
 .optTileIcon{width:36px;height:36px;border-radius:50%;background:rgba(245,179,1,.14);display:flex;align-items:center;justify-content:center}
