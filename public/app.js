@@ -78,13 +78,13 @@ function render() {
     <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
   const optionsCard = `<div class="stat optionsStat"><div class="k">Options</div>
     <nav class="topOptions" aria-label="Quick options">
-      <a href="#tightWatchlist">🔥 Tight Watchlist</a>
-      <a href="#indicesSection">📊 Indices</a>
-      <button type="button" data-top-fno>🎯 F&amp;O Stocks</button>
-      <a href="#stocksSection">📈 All Stocks</a>
-      <a href="#top5">💪 Top 5</a>
-      <a href="#marketMood">🌡️ Market Mood</a>
-      <a href="#how">❓ How it works</a>
+      <a href="#tightWatchlist"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>Tight Watchlist</a>
+      <a href="#indicesSection"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg>Indices</a>
+      <button type="button" data-top-fno><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>F&amp;O Stocks</button>
+      <a href="#stocksSection"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>All Stocks</a>
+      <a href="#top5"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.7-4.6 4.2 1.4 6-5.6-3.2-5.6 3.2 1.4-6L3.2 9.3l6.1-.7z"/></svg>Top 5</a>
+      <a href="#marketMood"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 1 1 4 0v8.6a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>Market Mood</a>
+      <a href="#how"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.2V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg>How it works</a>
     </nav></div>`;
   $('benchmarkStats').innerHTML =
     `<div class="stat dateStat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
