@@ -350,7 +350,7 @@ section[id]{scroll-margin-top:84px}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding:18px 16px}.heroTitle{font-size:25px}}
 
 /* Option tiles */
-.optTiles{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin-top:14px}
+.optTiles{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin-top:14px}
 .optTile{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 4px 11px;font-size:12px;font-weight:750;color:var(--text);text-decoration:none;cursor:pointer;font-family:inherit;text-align:center;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
 .optTile:hover{border-color:var(--accent);transform:translateY(-2px)}
 .optTileIcon{width:36px;height:36px;border-radius:50%;background:rgba(245,179,1,.14);display:flex;align-items:center;justify-content:center}
@@ -359,7 +359,7 @@ section[id]{scroll-margin-top:84px}
 @media(max-width:460px){.optTiles{grid-template-columns:repeat(3,1fr)}.optTile{font-size:11px;padding:11px 2px 9px}}
 
 /* Benchmark cards, heat chips, sparklines */
-.stats{grid-template-columns:repeat(5,1fr);margin-top:14px}
+.stats{grid-template-columns:repeat(6,1fr);margin-top:14px}
 .stat{padding:13px 14px}
 .stat .v{font-size:21px;font-weight:850}
 .spark{width:100%;height:26px;display:block;margin-top:5px}
@@ -371,7 +371,7 @@ section[id]{scroll-margin-top:84px}
 :root[data-theme=light] .retChip.up2,:root[data-theme=light] .retChip.up1{color:#0d6e35}
 :root[data-theme=light] .retChip.down1,:root[data-theme=light] .retChip.down2{color:#b42318}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}.stats .stat:last-child{grid-column:auto}}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.dateStat{grid-column:span 2}.optionsStat{grid-column:auto}}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.dateStat{grid-column:auto}.optionsStat{grid-column:auto}}
 
 /* Top 5 score bars */
 .top5Wrap{gap:12px;margin-top:14px}
@@ -464,3 +464,11 @@ tbody tr:hover{background:rgba(245,179,1,.06)}
 .noPutDot{background:rgba(46,204,113,.7)}
 .noWallTag{color:var(--accent);font-weight:800}
 @media(max-width:460px){.smRow{grid-template-columns:44px 1fr 78px}.smBig{font-size:20px}}
+
+/* Qullamaggie Setups card beside the date card */
+.qullaStat{display:block;text-decoration:none;color:var(--text);border:1px solid var(--accent);cursor:pointer;transition:border-color .15s,transform .15s}
+.qullaStat:hover{transform:translateY(-2px)}
+.qullaStat .k{color:var(--accent);font-weight:850;display:flex;align-items:center;gap:5px}
+.qullaStat .k svg{width:14px;height:14px;flex:none}
+.qullaStat .s{color:var(--accent);font-weight:700}
+#qullamaggie:target{outline:2px solid var(--accent);outline-offset:3px}

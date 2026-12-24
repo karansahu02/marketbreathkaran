@@ -86,8 +86,11 @@ function render() {
     <div class="v">${x ? x.close.toLocaleString('en-IN') : '—'}</div>
     ${sparkline(x)}
     <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
+  const qullaCount = snapshot.stocks.filter(x => x.qullamaggie === true).length;
+  const hasQulla = snapshot.stocks.some(x => 'qullamaggie' in x);
   $('benchmarkStats').innerHTML =
     `<div class="stat dateStat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
+    `<a class="stat qullaStat" href="#qullamaggie" aria-label="See Qullamaggie setup stocks"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5V9h5V4"/><path d="M15 4h4v4"/></svg>Qullamaggie Setups</div><div class="v">${hasQulla ? qullaCount + (qullaCount === 1 ? ' stock' : ' stocks') : '—'}</div><div class="s">Tap — jump straight to stocks ↓</div></a>` +
     indexCard('Nifty 50', n50) + indexCard('Nifty 500', b) +
     `<div class="stat"><div class="k">Stocks ranked</div><div class="v">${snapshot.coverage.stocksRanked}</div><div class="s">${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions</div></div>` +
     `<div class="stat"><div class="k">F&O stocks</div><div class="v">${snapshot.fnoStocks?.length || '—'}</div><div class="s">Futures & Options segment</div></div>`;
