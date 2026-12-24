@@ -76,8 +76,19 @@ function render() {
   const indexCard = (name, x) => `<div class="stat indexStat"><div class="k">${name}</div>
     <div class="v">${x ? x.close.toLocaleString('en-IN') : '—'}</div>
     <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
+  const optionsCard = `<div class="stat optionsStat"><div class="k">Options</div>
+    <nav class="topOptions" aria-label="Quick options">
+      <a href="#tightWatchlist">🔥 Tight Watchlist</a>
+      <a href="#indicesSection">📊 Indices</a>
+      <button type="button" data-top-fno>🎯 F&amp;O Stocks</button>
+      <a href="#stocksSection">📈 All Stocks</a>
+      <a href="#top5">💪 Top 5</a>
+      <a href="#marketMood">🌡️ Market Mood</a>
+      <a href="#how">❓ How it works</a>
+    </nav></div>`;
   $('benchmarkStats').innerHTML =
-    `<div class="stat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
+    `<div class="stat dateStat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
+    optionsCard +
     indexCard('Nifty 50', n50) + indexCard('Nifty 500', b) +
     `<div class="stat"><div class="k">Stocks ranked</div><div class="v">${snapshot.coverage.stocksRanked}</div><div class="s">${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions</div></div>` +
     `<div class="stat"><div class="k">F&O stocks</div><div class="v">${snapshot.fnoStocks?.length || '—'}</div><div class="s">Futures & Options segment</div></div>`;
@@ -306,11 +317,14 @@ async function init() {
   $('clearIndexFilter').addEventListener('click', () => { selectedIndex = null; render(); });
   $('fnoBtn')?.addEventListener('click', () => {
     const list = snapshot.fnoStocks || [];
-    if (!list.length) { alert('F&O list abhi data mein nahi hai. Ek baar GitHub Actions se Update market data chalao.'); return; }
+    if (!list.length) { alert('The F&O list is not in the data yet. Run Update market data once from GitHub Actions.'); return; }
     selectedIndex = selectedIndex?.name === 'Nifty F&O' ? null
       : { name: 'Nifty F&O', symbols: new Set(list), total: list.length };
     render();
     document.getElementById('stocksSection')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-top-fno]')) $('fnoBtn')?.click();
   });
   $('viewTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-view]');
