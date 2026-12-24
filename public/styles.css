@@ -471,4 +471,4 @@ tbody tr:hover{background:rgba(245,179,1,.06)}
 .qullaStat .k{color:var(--accent);font-weight:850;display:flex;align-items:center;gap:5px}
 .qullaStat .k svg{width:14px;height:14px;flex:none}
 .qullaStat .s{color:var(--accent);font-weight:700}
-#qullamaggie:target{outline:2px solid var(--accent);outline-offset:3px}
+#qullamaggie:target,#smartMoney:target,#niftyOptions:target{outline:2px solid var(--accent);outline-offset:3px}
