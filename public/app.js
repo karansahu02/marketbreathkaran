@@ -108,6 +108,60 @@ function render() {
     <div class="moodSub">${adv} of ${all.length} stocks closed up · ${Math.round(above / all.length * 100)}% above 50DMA · ${Math.round(beat / all.length * 100)}% beating Nifty 500 (1 month)</div>
     <div class="moodNote">Market condition only, not buy or sell advice.</div>`;
 
+  // Smart Money (FII/DII) + Nifty Options EOD helpers
+  const fmtDate = iso => {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`;
+  };
+  const fmtCr = v => v === null || v === undefined ? '—'
+    : `${v > 0 ? '+' : v < 0 ? '−' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')} cr`;
+  const crCls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'muted';
+
+  const sm = snapshot.smartMoney;
+  if (!sm) {
+    $('smartMoney').innerHTML = `<div class="tightHead"><h2>Smart Money <span>FII / DII</span></h2>
+      <span class="badge">Starts with the next data update</span></div>
+      <p class="note">Daily FII and DII net buying/selling will appear here after the next evening data update.</p>`;
+  } else {
+    const sideCard = (label, side, streak) => `<div class="smCard">
+        <div class="k">${label} Net</div>
+        <div class="smBig ${crCls(side.net)}">${fmtCr(side.net)}</div>
+        <div class="smNote">${side.buy !== null && side.buy !== undefined
+          ? `Bought ₹${Math.round(side.buy).toLocaleString('en-IN')} cr<br>Sold ₹${Math.round(side.sell).toLocaleString('en-IN')} cr<br>`
+          : ''}${streak.direction === 'flat' ? 'Almost flat day'
+          : `Net ${streak.direction} for ${streak.sessions} session${streak.sessions === 1 ? '' : 's'}`}</div>
+      </div>`;
+    const totalCard = sm.month
+      ? `<div class="smCard"><div class="k">${fmtDate(sm.month.label + '-01').slice(3)} so far · ${sm.month.sessions} sessions</div>
+          <div class="smTotals"><span class="${crCls(sm.month.fiiNet)}">FII ${fmtCr(sm.month.fiiNet)}</span><br>
+          <span class="${crCls(sm.month.diiNet)}">DII ${fmtCr(sm.month.diiNet)}</span></div>
+          <div class="smNote">Month total of daily provisional figures</div></div>`
+      : `<div class="smCard"><div class="k">Last ${sm.recent.sessions} sessions total</div>
+          <div class="smTotals"><span class="${crCls(sm.recent.fiiNet)}">FII ${fmtCr(sm.recent.fiiNet)}</span><br>
+          <span class="${crCls(sm.recent.diiNet)}">DII ${fmtCr(sm.recent.diiNet)}</span></div>
+          <div class="smNote">FII net buyers on ${sm.fiiBuyingDays} of last ${sm.history.length} sessions · DII on ${sm.diiBuyingDays}</div></div>`;
+    const maxAbs = Math.max(1, ...sm.history.flatMap(h => [Math.abs(h.fiiNet || 0), Math.abs(h.diiNet || 0)]));
+    const bar = (v, cls) => {
+      const w = Math.min(50, Math.abs(v || 0) / maxAbs * 50);
+      return `<div class="smFill ${cls}" style="${v >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></div>`;
+    };
+    const rows = sm.history.map(h => `<div class="smRow" title="${fmtDate(h.date)}: FII ${fmtCr(h.fiiNet)}, DII ${fmtCr(h.diiNet)}">
+        <span>${fmtDate(h.date).slice(0, 6)}</span>
+        <div class="smTrack"><div class="smMid"></div>${bar(h.fiiNet, h.fiiNet >= 0 ? 'smFiiBuy' : 'smFiiSell')}${bar(h.diiNet, 'smDii')}</div>
+        <span class="${crCls(h.fiiNet)}">FII ${fmtCr(h.fiiNet).replace('₹', '').replace(' cr', '')}</span>
+      </div>`).join('');
+    $('smartMoney').innerHTML = `
+      <div class="tightHead"><h2>Smart Money <span>FII / DII</span></h2>
+        <span class="badge">Cash market · ${fmtDate(sm.date)} · NSE provisional</span></div>
+      <div class="smGrid">${sideCard('FII / FPI', sm.fii, sm.fiiStreak)}${sideCard('DII', sm.dii, sm.diiStreak)}${totalCard}</div>
+      <div class="smBars"><div class="k">Net flow, last ${sm.history.length} sessions (₹ crore) — upper bar FII, lower bar DII</div>
+        ${rows}
+        <div class="smLegend"><span><i class="smDot smFiiBuy"></i>FII buying</span><span><i class="smDot smFiiSell"></i>FII selling</span><span><i class="smDot smDii"></i>DII</span></div>
+      </div>
+      <p class="note">Net = bought − sold. One day means little — read the streak and chart together. Provisional NSE figures; they can be revised, and sometimes publish after the first evening update. Education only, not buy or sell advice.</p>`;
+  }
+
   // Top 5 strong / weak by composite score. Medals only for winners (top 3 strong), never for weak stocks.
   const byScore = [...all].filter(x => x.composite !== null).sort((a, c) => c.composite - a.composite);
   const topRow = (x, i, strong) => `<div class="topRow">
@@ -173,6 +227,47 @@ function render() {
         ? `<div class="tightCards">${tight.map(tightCard).join('')}</div>`
         : '<div class="tightEmpty"><strong>No stock passes every rule today.</strong> The watchlist is empty — that is also a signal. Do not force a trade.</div>'}
     <p class="note">Updates with the evening data. Education only, not buy or sell advice. High ADR stocks move fast in both directions — study the chart, catalyst and risk first.</p>`;
+
+  // Nifty Options (end of day): PCR, max pain, OI walls and OI by strike.
+  const no = snapshot.niftyOptions;
+  if (!no) {
+    $('niftyOptions').innerHTML = `<div class="tightHead"><h2>Nifty Options <span>End of Day</span></h2>
+      <span class="badge">Starts with the next data update</span></div>
+      <p class="note">PCR, max pain and open-interest walls for the nearest Nifty expiry will appear here after the next evening data update.</p>`;
+  } else {
+    const fmtOi = v => v >= 10000000
+      ? `${(v / 10000000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} cr`
+      : `${(v / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
+    const fmtChng = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${(Math.abs(v) / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
+    const pcrNote = no.pcr >= 1.1 ? 'Put-heavy: more Put OI than Call OI'
+      : no.pcr >= 0.8 ? 'Balanced: Put and Call OI are close'
+      : 'Call-heavy: more Call OI than Put OI';
+    const maxOi = Math.max(1, ...no.strikes.flatMap(s => [s.callOi, s.putOi]));
+    const oiRows = no.strikes.map(s => `<div class="noRow" title="Strike ${s.strike.toLocaleString('en-IN')}: Call OI ${fmtOi(s.callOi)} (${fmtChng(s.callChngOi)} today), Put OI ${fmtOi(s.putOi)} (${fmtChng(s.putChngOi)} today)">
+        <div class="noCallWrap"><div class="noCall${s.strike === no.callWall.strike ? ' noWall' : ''}" style="width:${s.callOi / maxOi * 100}%"></div></div>
+        <div class="noStrike${s.strike === no.atm ? ' noAtm' : ''}">${s.strike.toLocaleString('en-IN')}${s.strike === no.atm ? '<small>ATM</small>' : ''}</div>
+        <div class="noPutWrap"><div class="noPut${s.strike === no.putWall.strike ? ' noWall' : ''}" style="width:${s.putOi / maxOi * 100}%"></div></div>
+      </div>`).join('');
+    $('niftyOptions').innerHTML = `
+      <div class="tightHead"><h2>Nifty Options <span>End of Day</span></h2>
+        <span class="badge">Expiry ${fmtDate(no.expiry)} · Nifty close ${no.spot.toLocaleString('en-IN')} · ${fmtDate(no.date)}</span></div>
+      <div class="smGrid noGrid">
+        <div class="smCard"><div class="k">PCR (OI)</div><div class="smBig">${no.pcr.toFixed(2)}</div>
+          <div class="smNote">${pcrNote}<br>Put OI ${fmtOi(no.totalPutOi)} · Call OI ${fmtOi(no.totalCallOi)}</div></div>
+        <div class="smCard"><div class="k">Max Pain</div><div class="smBig">${no.maxPain.toLocaleString('en-IN')}</div>
+          <div class="smNote">Expiry level where option buyers together lose the most. Reference level, not a prediction.</div></div>
+        <div class="smCard"><div class="k">Call Wall · Resistance</div><div class="smBig neg">${no.callWall.strike.toLocaleString('en-IN')}</div>
+          <div class="smNote">Highest Call OI: ${fmtOi(no.callWall.oi)}<br>Change today: ${fmtChng(no.callWall.chngOi)}</div></div>
+        <div class="smCard"><div class="k">Put Wall · Support</div><div class="smBig pos">${no.putWall.strike.toLocaleString('en-IN')}</div>
+          <div class="smNote">Highest Put OI: ${fmtOi(no.putWall.oi)}<br>Change today: ${fmtChng(no.putWall.chngOi)}</div></div>
+      </div>
+      <div class="smBars"><div class="k">Open interest by strike — Call bars left, Put bars right</div>
+        ${oiRows}
+        <div class="smLegend"><span><i class="smDot noCallDot"></i>Call OI</span><span><i class="smDot noPutDot"></i>Put OI</span><span class="noWallTag">Golden border = biggest wall</span></div>
+      </div>
+      <p class="note">Biggest OI addition today: Call ${no.biggestCallAdd.strike.toLocaleString('en-IN')} (${fmtChng(no.biggestCallAdd.chngOi)}) · Put ${no.biggestPutAdd.strike.toLocaleString('en-IN')} (${fmtChng(no.biggestPutAdd.chngOi)}).
+      End-of-day data from the NSE F&amp;O bhavcopy, not live OI. Walls can break — use as reference levels with your own risk plan, not as buy/sell advice.</p>`;
+  }
 
   // Data for the daily share card (same numbers as shown on the page)
   const idxByStrength = snapshot.indices.filter(x => ALLOWED_INDICES.includes(x.name))

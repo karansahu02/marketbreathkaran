@@ -17,12 +17,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchCsv, parseConstituents, parseBhavcopy, parseIndexClose, fetchIndexConstituents, fetchFnoSymbols, nseUrls, MissingFileError } from './lib/nse.mjs';
 import { buildSnapshot } from './lib/calculations.mjs';
+import { fetchFiiDii, mergeFiiHistory, buildSmartMoney, fetchNiftyOptions } from './lib/market-extras.mjs';
 import { INDEX_META, INDEX_CONSTITUENT_SLUGS } from './lib/indices.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSIONS_DIR = path.join(ROOT, 'data', 'sessions');
 const CONSTITUENTS_FILE = path.join(ROOT, 'data', 'constituents.json');
 const SNAPSHOT_FILE = path.join(ROOT, 'public', 'data', 'snapshot.json');
+const FII_HISTORY_FILE = path.join(ROOT, 'data', 'fii-dii-history.json');
+const NIFTY_OPTIONS_FILE = path.join(ROOT, 'data', 'nifty-options.json');
 
 const args = process.argv.slice(2);
 const argValue = (name, fallback) => {
@@ -191,7 +194,27 @@ export async function runUpdate({ today = argValue('--today', todayInIst()), log
     throw new Error(`Snapshot validation failed: only ${snapshot.coverage.stocksRanked} stocks ranked — refusing to overwrite.`);
   }
 
-  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged || indexConstituentsChanged || fnoChanged
+  // 5b) Extras: Smart Money (FII/DII) + Nifty Options EOD. Failure-tolerant:
+  // a failed fetch keeps the previously stored figures, never blocks the
+  // main snapshot. FII/DII provisional figures sometimes publish after the
+  // 6:45 pm run, so a later run the same evening picks them up — that is
+  // why extras changes alone also count as a data change below.
+  const storedFiiHistory = await readJson(FII_HISTORY_FILE, []);
+  const fiiHistory = mergeFiiHistory(storedFiiHistory, await fetchFiiDii({ log }));
+  const smartMoney = buildSmartMoney(fiiHistory);
+  if (smartMoney) snapshot.smartMoney = smartMoney;
+  const storedOptions = await readJson(NIFTY_OPTIONS_FILE, null);
+  const niftyOptions = storedOptions?.date === snapshot.asOf
+    ? storedOptions
+    : (await fetchNiftyOptions(snapshot.asOf, { log })) || storedOptions;
+  if (niftyOptions) snapshot.niftyOptions = niftyOptions;
+  const extrasChanged =
+    JSON.stringify(storedFiiHistory) !== JSON.stringify(fiiHistory) ||
+    JSON.stringify(storedOptions) !== JSON.stringify(niftyOptions) ||
+    JSON.stringify(previousSnapshot?.smartMoney || null) !== JSON.stringify(snapshot.smartMoney || null) ||
+    JSON.stringify(previousSnapshot?.niftyOptions || null) !== JSON.stringify(snapshot.niftyOptions || null);
+
+  const dataChanged = fetched.length > 0 || repairedDates.size > 0 || trimmed.length > 0 || constituentsChanged || indexConstituentsChanged || fnoChanged || extrasChanged
     || !previousSnapshot || previousSnapshot.asOf !== snapshot.asOf;
   if (!dataChanged) {
     log('[update] No new session and no constituent change — nothing to write (holiday/weekend/no-change).');
@@ -203,6 +226,8 @@ export async function runUpdate({ today = argValue('--today', todayInIst()), log
   for (const iso of repairedDates) await writeJsonAtomic(path.join(SESSIONS_DIR, iso + '.json'), sessionData.get(iso));
   for (const iso of trimmed) await fs.rm(path.join(SESSIONS_DIR, iso + '.json'), { force: true });
   if (constituentsChanged) await writeJsonAtomic(CONSTITUENTS_FILE, constituents);
+  if (JSON.stringify(storedFiiHistory) !== JSON.stringify(fiiHistory)) await writeJsonAtomic(FII_HISTORY_FILE, fiiHistory);
+  if (niftyOptions && JSON.stringify(storedOptions) !== JSON.stringify(niftyOptions)) await writeJsonAtomic(NIFTY_OPTIONS_FILE, niftyOptions);
   await writeJsonAtomic(SNAPSHOT_FILE, snapshot);
   log(`[update] Wrote snapshot as of ${snapshot.asOf}: ${snapshot.coverage.stocksRanked} stocks, ${snapshot.coverage.indicesRanked} indices, ${sessions.length} sessions.`);
   return { changed: true, asOf: snapshot.asOf };

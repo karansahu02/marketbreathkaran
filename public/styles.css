@@ -350,12 +350,12 @@ section[id]{scroll-margin-top:84px}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding:18px 16px}.heroTitle{font-size:25px}}
 
 /* Option tiles */
-.optTiles{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-top:14px}
+.optTiles{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin-top:14px}
 .optTile{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 4px 11px;font-size:12px;font-weight:750;color:var(--text);text-decoration:none;cursor:pointer;font-family:inherit;text-align:center;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
 .optTile:hover{border-color:var(--accent);transform:translateY(-2px)}
 .optTileIcon{width:36px;height:36px;border-radius:50%;background:rgba(245,179,1,.14);display:flex;align-items:center;justify-content:center}
 .optTileIcon svg{width:19px;height:19px;color:var(--accent)}
-@media(max-width:820px){.optTiles{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){.optTiles{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:460px){.optTiles{grid-template-columns:repeat(3,1fr)}.optTile{font-size:11px;padding:11px 2px 9px}}
 
 /* Benchmark cards, heat chips, sparklines */
@@ -431,3 +431,36 @@ tbody tr:hover{background:rgba(245,179,1,.06)}
   #topBtn{bottom:82px}
   .scrollBtns{display:none}
 }
+
+/* Smart Money (FII/DII) + Nifty Options EOD */
+.smWrap .k,.noWrap .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
+.smGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.noGrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.smCard{background:var(--input);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.smBig{font-size:24px;font-weight:900;margin:3px 0 2px}
+.smTotals{font-size:17px;font-weight:900;line-height:1.55;margin-top:3px}
+.smNote{font-size:11.5px;color:var(--muted);line-height:1.5}
+.smBars{background:var(--input);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-top:10px}
+.smRow{display:grid;grid-template-columns:52px 1fr 92px;gap:8px;align-items:center;font-size:11px;margin:6px 0}
+.smTrack{height:22px;position:relative;background:var(--bg);border-radius:5px}
+.smMid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.smFill{position:absolute;height:9px;border-radius:3px}
+.smFill.smFiiBuy,.smFill.smFiiSell{top:1px}
+.smFill.smDii{bottom:1px}
+.smFiiBuy{background:rgba(46,204,113,.85)}
+.smFiiSell{background:rgba(229,72,77,.85)}
+.smDii{background:rgba(245,179,1,.8)}
+.smLegend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin-top:9px}
+.smDot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.noRow{display:grid;grid-template-columns:1fr 64px 1fr;gap:7px;align-items:center;font-size:11.5px;margin:5px 0}
+.noCallWrap{display:flex;justify-content:flex-end}
+.noCall{height:13px;background:rgba(229,72,77,.55);border-radius:4px;min-width:2px}
+.noPut{height:13px;background:rgba(46,204,113,.55);border-radius:4px;min-width:2px}
+.noWall{outline:1.5px solid var(--accent)}
+.noStrike{text-align:center;font-weight:850}
+.noStrike small{display:block;font-size:8.5px;color:var(--accent);font-weight:900;letter-spacing:.08em}
+.noAtm{color:var(--accent)}
+.noCallDot{background:rgba(229,72,77,.7)}
+.noPutDot{background:rgba(46,204,113,.7)}
+.noWallTag{color:var(--accent);font-weight:800}
+@media(max-width:460px){.smRow{grid-template-columns:44px 1fr 78px}.smBig{font-size:20px}}

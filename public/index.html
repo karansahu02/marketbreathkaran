@@ -58,7 +58,10 @@
       </div>
       <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
     </section>
+    <section class="card smWrap" id="smartMoney" aria-label="Smart Money FII DII"></section>
     <nav class="optTiles" aria-label="Quick options">
+      <a href="#smartMoney" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>Smart Money</a>
+      <a href="#niftyOptions" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 20h14"/><path d="M12 6L6 8l6-2 6 2-6-2z"/><path d="M6 8l-2.4 4.6a3.4 3.4 0 0 0 4.8 0L6 8zM18 8l-2.4 4.6a3.4 3.4 0 0 0 4.8 0L18 8z"/></svg></span>Nifty Options</a>
       <a href="#tightWatchlist" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Tight Watchlist</a>
       <a href="#indicesSection" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg></span>Indices</a>
       <button type="button" data-top-fno class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg></span>F&amp;O Stocks</button>
@@ -80,6 +83,7 @@
     </section>
     <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
     <section class="card tightWrap" id="tightWatchlist" aria-label="Tight Watchlist"></section>
+    <section class="card noWrap" id="niftyOptions" aria-label="Nifty Options end of day"></section>
 
     <nav class="tabs" id="periodTabs" aria-label="Period">
       <button data-period="leaders" class="active">★ Leaders</button>
@@ -179,6 +183,8 @@
         <li><strong>Score:</strong> average RS across the four periods + 3 points for each period the stock beat the index (maximum 111). Leaders are ranked by Score.</li>
         <li><strong>Signals:</strong> <em>x/4</em> = periods beating the index; <em>&gt;50DMA</em> = close above the 50-day average; <em>52wH</em> = distance below the 52-week high; <em>ADR</em> = average daily high–low range % over 20 sessions; <em>₹cr/day</em> = average daily turnover (liquidity); High ADR stocks move more each day, so position size and stop distance need extra care.</li>
         <li><strong>Tight Watchlist:</strong> a strict study list, not a buy list. A stock must be a 6-month leader (RS 80 or higher) within 15% of its 52-week high, liquid (median turnover above ₹5 crore/day), trading above a rising 10 EMA &gt; 21 EMA &gt; 50 EMA stack, with ADR of 4% or more and a tight 15-session base — its 15-session high–low range no more than about 3.5 times its own ADR. At most six names are shown, in two rows of three cards on a computer screen. Names are ranked by setup quality: dry recent volume and a calm position near the 10 EMA rank first, not the biggest past return. Most days only a few stocks qualify, and some days none do — an empty watchlist is also information.</li>
+        <li><strong>Smart Money (FII/DII):</strong> NSE's daily provisional cash-market figures — how many ₹ crore foreign institutions (FII/FPI) and domestic institutions (DII) net bought or sold. Net = bought − sold. One day means little; read the streak and the last-10-session chart together. Provisional figures can be revised after custodian confirmation, and they sometimes publish after the first evening update, so this card can show the previous session with its date clearly written.</li>
+        <li><strong>Nifty Options (End of Day):</strong> open interest (OI) by strike for the nearest Nifty expiry, from NSE's daily F&amp;O bhavcopy. <em>PCR</em> = total Put OI ÷ total Call OI. <em>Call wall</em> = strike with the highest Call OI (often acts like resistance), <em>Put wall</em> = highest Put OI (often acts like support). <em>Max pain</em> = the expiry level where option buyers together lose the most. Walls and max pain are reference levels, not predictions — price can and does break them. This is end-of-day data, not live OI.</li>
       </ol>
       <h3>Daily routine</h3>
       <p>Check the leading indices first, then the Leaders tab for 4/4 stocks, apply liquidity and 50DMA filters, save candidates to your watchlist (stored only in your own browser), and study the chart, catalyst and risk before considering any trade.</p>
