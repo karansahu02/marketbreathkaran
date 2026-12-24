@@ -151,7 +151,7 @@ function render() {
     ${!hasWatchlistData
       ? '<div class="tightEmpty">The watchlist will appear after the next evening data update.</div>'
       : tight.length
-        ? tight.map(tightCard).join('')
+        ? `<div class="tightCards">${tight.map(tightCard).join('')}</div>`
         : '<div class="tightEmpty"><strong>No stock passes every rule today.</strong> The watchlist is empty — that is also a signal. Do not force a trade.</div>'}
     <p class="note">Updates with the evening data. Education only, not buy or sell advice. High ADR stocks move fast in both directions — study the chart, catalyst and risk first.</p>`;
 

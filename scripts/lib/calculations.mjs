@@ -220,7 +220,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
   // Tight Watchlist (study list, not a buy list). Rule from the entry-timing
   // backtest: 6M leader (RS 80+) near its 52-week high, liquid, price above a
   // rising 10 > 21 > 50 EMA stack, ADR 4%+, and a tight 15-session base
-  // (range <= about 3.5x its own ADR). Ranked by setup quality, capped at 10.
+  // (range <= about 3.5x its own ADR). Ranked by setup quality, capped at 6 (two rows of three cards).
   const watchlist = stocks.filter(s =>
     finite(s.rs6m) && s.rs6m >= 80 &&
     finite(s.dist52wHighPct) && s.dist52wHighPct >= -15 &&
@@ -230,7 +230,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
     finite(s.tightRatio) && s.tightRatio <= 3.5)
     .sort((a, b) => watchlistQuality(b) - watchlistQuality(a)
       || a.tightRatio - b.tightRatio || b.rs6m - a.rs6m)
-    .slice(0, 10);
+    .slice(0, 6);
   watchlist.forEach((stock, i) => { stock.watchlist = true; stock.watchlistRank = i + 1; });
 
   stocks.sort((a, b) => (b.composite ?? -Infinity) - (a.composite ?? -Infinity));
