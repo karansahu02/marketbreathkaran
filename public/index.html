@@ -19,7 +19,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('karan_marketbreath_theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body id="top">
 <header class="top">
   <div class="brand">
     <img class="logo" src="logo.png" alt="marketwithkaran logo">
@@ -50,6 +50,23 @@
   </section>
 
   <div id="app" class="hidden">
+    <section class="hero" aria-label="Today's market">
+      <div class="heroText">
+        <div class="eyebrow">Today's Market</div>
+        <h2 class="heroTitle">Where is the momentum today?</h2>
+        <p class="heroSub">Nifty 500 strength, weakness and tight setups — in one simple page, updated every evening after market close.</p>
+      </div>
+      <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
+    </section>
+    <nav class="optTiles" aria-label="Quick options">
+      <a href="#tightWatchlist" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Tight Watchlist</a>
+      <a href="#indicesSection" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg></span>Indices</a>
+      <button type="button" data-top-fno class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg></span>F&amp;O Stocks</button>
+      <a href="#stocksSection" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>All Stocks</a>
+      <a href="#top5" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.7-4.6 4.2 1.4 6-5.6-3.2-5.6 3.2 1.4-6L3.2 9.3l6.1-.7z"/></svg></span>Top 5</a>
+      <a href="#marketMood" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 1 1 4 0v8.6a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></span>Market Mood</a>
+      <a href="#how" class="optTile"><span class="optTileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.2V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg></span>How it works</a>
+    </nav>
     <section class="stats" id="benchmarkStats" aria-label="Benchmark"></section>
     <section class="startStrip" aria-label="60 second mein market samjho">
       <div class="startTitle">⏱️ 60 second mein market samjho</div>
@@ -58,10 +75,9 @@
         <a href="#indicesSection"><b>2</b><span><strong>Strong index dekho</strong><small>Paisa kis sector mein ja raha hai?</small></span></a>
         <a href="#stocksSection"><b>3</b><span><strong>Top stocks dekho</strong><small>Kaun se stocks sabse strong hain?</small></span></a>
       </div>
-      <button id="shareCardBtn" class="shareCardBtn" type="button">📤 Aaj ka card share karo</button>
+      <button id="shareCardBtn" class="shareCardBtn" type="button">Share today's card</button>
       <div class="shareMsg" id="shareMsg" role="status"></div>
     </section>
-    <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
     <section class="top5Wrap" id="top5" aria-label="Top strong and weak stocks"></section>
     <section class="card tightWrap" id="tightWatchlist" aria-label="Tight Watchlist"></section>
 
@@ -75,8 +91,9 @@
 
     <section class="card" id="indicesSection">
       <h2 id="indicesTitle">Indices — best to worst</h2>
-      <p><button id="fnoBtn" type="button" class="fnoBtn">🎯 Show F&amp;O stocks only</button>
+      <p><button id="fnoBtn" type="button" class="fnoBtn">Show F&amp;O stocks only</button>
       <span class="note">F&amp;O = stocks jinke Futures &amp; Options trade hote hain (NSE list, daily update).</span></p>
+      <div class="indicesHeat" id="indicesHeat" aria-label="Indices heatmap"></div>
       <div class="tableWrap indicesWrap" id="indicesWrap"><table id="indicesTable">
         <thead><tr><th>#</th><th>Index</th><th>Close</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>Excess*</th></tr></thead>
         <tbody></tbody>
@@ -97,6 +114,12 @@
         <button data-view="worst15">📉 Top 15 worst</button>
         <button data-view="both15">Best 15 + Worst 15</button>
       </nav>
+      <div class="filterChips" aria-label="Quick filters">
+        <button type="button" class="filterChip" data-chip="adr">ADR 4%+ only</button>
+        <button type="button" class="filterChip" data-chip="above50">Above 50DMA</button>
+        <button type="button" class="filterChip" data-chip="near52">Near 52W high</button>
+        <button type="button" class="filterChip" data-chip="fno">F&amp;O stocks</button>
+      </div>
       <div class="controls">
         <label>Search <input id="search" type="search" placeholder="Symbol or company"></label>
         <label>Sector <select id="sector"><option value="">All sectors</option></select></label>
@@ -179,6 +202,13 @@
   <button id="scrollDown" type="button" aria-label="Scroll down" title="Neeche">▼</button>
 </div>
 <button id="topBtn" type="button" aria-label="Go to top" title="Go to top">⬆ Top</button>
+<nav class="bottomNav" aria-label="Main">
+  <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="#tightWatchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Tight</span></a>
+  <a href="#indicesSection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg><span>Indices</span></a>
+  <a href="#stocksSection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></a>
+  <a href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.2V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg><span>Guide</span></a>
+</nav>
 <script src="app.js"></script>
 </body>
 </html>

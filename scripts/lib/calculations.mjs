@@ -173,6 +173,8 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
         close: round(closes.at(-1), 2),
         ...Object.fromEntries(PERIODS.map(p => [p.key, round(r[p.key])])),
         meanExcess: excesses.length ? round(excesses.reduce((a, b) => a + b, 0) / excesses.length) : null,
+        // Last 30 closes for the small trend line on index cards.
+        spark: closes.filter(finite).slice(-30).map(v => round(v, 2)),
         // Constituent symbols (clickable index → its stocks). Omitted entirely
         // when NSE has no verified constituent file for this index.
         ...(Array.isArray(indexConstituents[name]) && indexConstituents[name].length
@@ -246,6 +248,7 @@ export function buildSnapshot({ sessions, constituents, stockRows, indexCloses, 
       name: 'Nifty 500',
       close: round(benchmarkCloses.at(-1), 2),
       ...Object.fromEntries(PERIODS.map(p => [p.key, round(benchmarkReturns[p.key])])),
+      spark: benchmarkCloses.filter(finite).slice(-30).map(v => round(v, 2)),
     },
     coverage: {
       constituents: constituents.length,

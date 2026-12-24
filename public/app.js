@@ -72,23 +72,22 @@ function signals(s) {
 function render() {
   const b = snapshot.benchmark;
   const n50 = snapshot.indices.find(i => i.name === 'Nifty 50');
-  const chip = (label, val) => `<span class="retChip ${val === null ? '' : val >= 0 ? 'up' : 'down'}">${label} ${fmtPct(val)}</span>`;
+  const heatCls = val => val === null || val === undefined ? '' : val >= 5 ? 'up2' : val >= 0 ? 'up1' : val > -5 ? 'down1' : 'down2';
+  const chip = (label, val) => `<span class="retChip ${heatCls(val)}">${label} ${fmtPct(val)}</span>`;
+  const sparkline = x => {
+    const pts = (x?.spark || []).filter(v => Number.isFinite(v));
+    if (pts.length < 2) return '';
+    const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
+    const line = pts.map((v, i) => `${(i / (pts.length - 1) * 160).toFixed(1)},${(24 - (v - min) / span * 20).toFixed(1)}`).join(' ');
+    const up = pts.at(-1) >= pts[0];
+    return `<svg class="spark" viewBox="0 0 160 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="${up ? 'var(--good)' : 'var(--bad)'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  };
   const indexCard = (name, x) => `<div class="stat indexStat"><div class="k">${name}</div>
     <div class="v">${x ? x.close.toLocaleString('en-IN') : '—'}</div>
+    ${sparkline(x)}
     <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
-  const optionsCard = `<div class="stat optionsStat"><div class="k">Options</div>
-    <nav class="topOptions" aria-label="Quick options">
-      <a href="#tightWatchlist"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>Tight Watchlist</a>
-      <a href="#indicesSection"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg>Indices</a>
-      <button type="button" data-top-fno><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>F&amp;O Stocks</button>
-      <a href="#stocksSection"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>All Stocks</a>
-      <a href="#top5"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.7-4.6 4.2 1.4 6-5.6-3.2-5.6 3.2 1.4-6L3.2 9.3l6.1-.7z"/></svg>Top 5</a>
-      <a href="#marketMood"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 1 1 4 0v8.6a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>Market Mood</a>
-      <a href="#how"><svg class="optIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.2V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg>How it works</a>
-    </nav></div>`;
   $('benchmarkStats').innerHTML =
     `<div class="stat dateStat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
-    optionsCard +
     indexCard('Nifty 50', n50) + indexCard('Nifty 500', b) +
     `<div class="stat"><div class="k">Stocks ranked</div><div class="v">${snapshot.coverage.stocksRanked}</div><div class="s">${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions</div></div>` +
     `<div class="stat"><div class="k">F&O stocks</div><div class="v">${snapshot.fnoStocks?.length || '—'}</div><div class="s">Futures & Options segment</div></div>`;
@@ -100,19 +99,28 @@ function render() {
   const beat = all.filter(x => x.r1m !== null && b.r1m !== null && x.r1m > b.r1m).length;
   const moodScore = Math.round((adv / all.length + above / all.length + beat / all.length) / 3 * 100);
   const mood = moodScore >= 70 ? ['Strong', '🟢', 'moodStrong'] : moodScore >= 40 ? ['Sideways', '🟡', 'moodSide'] : ['Weak', '🔴', 'moodWeak'];
-  $('marketMood').innerHTML = `<div class="moodMain ${mood[2]}">Aaj ka Market Mood: <strong>${mood[0]} ${mood[1]}</strong> <span class="moodScore">${moodScore}/100</span></div>
-    <div class="moodSub">${all.length} mein se ${adv} stocks upar band hue · ${Math.round(above / all.length * 100)}% stocks trend mein upar hain · ${Math.round(beat / all.length * 100)}% stocks Nifty 500 ko hara rahe hain (1 month)</div>
-    <div class="moodNote">Ye sirf market ki haalat hai, kharidne-bechne ki salah nahi.</div>`;
+  $('marketMood').innerHTML = `<div class="moodTop"><div>
+      <div class="moodLabel">Market Mood</div>
+      <div class="moodMain ${mood[2]}">${moodScore}<small>/100 · ${mood[0]}</small></div>
+    </div></div>
+    <div class="moodBar"><div class="moodNeedle" style="left:${moodScore}%"></div></div>
+    <div class="moodScale"><span>Weak</span><span>Sideways</span><span>Strong</span></div>
+    <div class="moodSub">${adv} of ${all.length} stocks closed up · ${Math.round(above / all.length * 100)}% above 50DMA · ${Math.round(beat / all.length * 100)}% beating Nifty 500 (1 month)</div>
+    <div class="moodNote">Market condition only, not buy or sell advice.</div>`;
 
   // Top 5 strong / weak by composite score. Medals only for winners (top 3 strong), never for weak stocks.
   const byScore = [...all].filter(x => x.composite !== null).sort((a, c) => c.composite - a.composite);
-  const medals = ['🥇', '🥈', '🥉'];
-  const topRow = (x, medal = '') => `<div class="topRow"><span class="topSym">${medal}${medal ? ' ' : ''}${esc(x.symbol)}</span><span class="topMeta">Score ${Math.round(x.composite)} · 1M ${fmtPct(x.r1m)}</span></div>`;
+  const topRow = (x, i, strong) => `<div class="topRow">
+      <span class="medal ${strong && i < 3 ? 'medalGold' : ''}">${i + 1}</span>
+      <span class="topName"><span class="topSym">${esc(x.symbol)}</span><span class="topMeta">1M ${fmtPct(x.r1m)} · ADR ${x.adrPct === null ? '—' : x.adrPct.toFixed(1) + '%'}</span></span>
+      <span class="scoreBar"><i style="width:${Math.max(0, Math.min(100, x.composite))}%"></i></span>
+      <span class="topScore">${Math.round(x.composite)}</span>
+    </div>`;
   const topStrong = byScore.slice(0, 5);
   const topWeak = byScore.slice(-5).reverse();
   $('top5').innerHTML =
-    `<div class="topCard"><h3>💪 Top 5 Strong Stocks</h3>${topStrong.map((x, i) => topRow(x, i < 3 ? medals[i] : '')).join('')}</div>` +
-    `<div class="topCard"><h3>📉 Top 5 Weak Stocks</h3>${topWeak.map(x => topRow(x)).join('')}</div>`;
+    `<div class="topCard"><h3><span class="dot dotGood"></span>Top 5 Strong Stocks</h3>${topStrong.map((x, i) => topRow(x, i, true)).join('')}</div>` +
+    `<div class="topCard"><h3><span class="dot dotBad"></span>Top 5 Weak Stocks</h3>${topWeak.map((x, i) => topRow(x, i, false)).join('')}</div>`;
 
   // Tight Watchlist: strict rule-based study list from the snapshot.
   // Ranked by setup quality in the data script, not by past return.
@@ -186,6 +194,14 @@ function render() {
     period === 'leaders' ? (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity)
                          : (c[period] ?? -Infinity) - (a[period] ?? -Infinity));
   $('indicesTitle').textContent = period === 'leaders' ? 'Indices — best to worst (all periods)' : `Indices — best to worst (${PERIOD_LABEL[period]})`;
+  const heatVal = x => period === 'leaders' ? x.meanExcess : x[period];
+  $('indicesHeat').innerHTML = idx.map(x => {
+    const v = heatVal(x);
+    const cls = v === null || v === undefined ? 'heatFlat' : v >= 5 ? 'heatUp2' : v >= 0 ? 'heatUp1' : v > -5 ? 'heatDown1' : 'heatDown2';
+    return `<button type="button" class="heatTile ${cls}" data-index-tile="${esc(x.name)}" title="Click to see ${esc(x.name)} stocks">
+      <span class="heatName">${esc(x.name.replace('Nifty ', ''))}</span>
+      <span class="heatVal">${fmtPct(v)}</span></button>`;
+  }).join('');
   $('indicesTable').querySelector('tbody').innerHTML = idx.map((x, i) => {
     const hasStocks = Array.isArray(x.constituents) && x.constituents.length > 0;
     const cls = [i < 5 ? 'idxTop' : i >= idx.length - 5 ? 'idxWorst' : '',
@@ -197,7 +213,7 @@ function render() {
     // Nifty F&O is not an index with a price; it is the list of F&O stocks.
     // Pinned as its own clickable row at the bottom of the indices list.
     ((snapshot.fnoStocks?.length) ? `<tr class="idxClickable ${selectedIndex?.name === 'Nifty F&O' ? 'idxSelected' : ''}" data-index="Nifty F&O" title="Click to see F&O stocks">
-    <td>🎯</td><td><strong>Nifty F&amp;O</strong> <span class="idxCount">${snapshot.fnoStocks.length} stocks ›</span><div class="company">Futures &amp; Options stocks</div></td>
+    <td><span class="pill sigAdrHigh">F&amp;O</span></td><td><strong>Nifty F&amp;O</strong> <span class="idxCount">${snapshot.fnoStocks.length} stocks ›</span><div class="company">Futures &amp; Options stocks</div></td>
     <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>` : '');
 
   // Stocks
@@ -230,7 +246,7 @@ function render() {
   $('stocksTable').querySelector('tbody').innerHTML = shown.map(item => item.divider
     ? '<tr class="divider"><td colspan="13">··· middle stocks hidden ···</td></tr>'
     : ((s, i) => `<tr>
-    <td class="rankCell">${showMedals && i <= 3 ? ['🥇','🥈','🥉'][i-1] : i}</td>
+    <td class="rankCell">${showMedals && i <= 3 ? `<span class="medal medalGold">${i}</span>` : i}</td>
     <td><strong>${esc(s.symbol)}</strong><div class="company">${esc(s.company)} · ${esc(s.industry)}</div></td>
     <td><span class="rsPill ${s[RS_KEY[p]] >= 90 ? 'rsHot' : s[RS_KEY[p]] >= 70 ? 'rsGood' : ''}">${s[RS_KEY[p]] ?? '—'}</span></td>
     ${pctCell(excessOf(s))}<td><strong>${s.composite === null ? '—' : Math.round(s.composite)}</strong></td>
@@ -326,6 +342,20 @@ async function init() {
   document.addEventListener('click', e => {
     if (e.target.closest('[data-top-fno]')) $('fnoBtn')?.click();
   });
+  $('indicesHeat')?.addEventListener('click', e => {
+    const tile = e.target.closest('[data-index-tile]');
+    if (!tile) return;
+    document.querySelector(`tr[data-index="${tile.dataset.indexTile}"]`)?.click();
+  });
+  document.querySelectorAll('.filterChip').forEach(chipBtn => chipBtn.addEventListener('click', () => {
+    const kind = chipBtn.dataset.chip;
+    const on = chipBtn.classList.toggle('active');
+    if (kind === 'adr') $('minAdr').value = on ? 4 : '';
+    else if (kind === 'above50') $('above50').checked = on;
+    else if (kind === 'near52') $('within52').value = on ? 10 : '';
+    else if (kind === 'fno') { $('fnoBtn')?.click(); return; }
+    render();
+  }));
   $('viewTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-view]');
     if (!btn) return;
@@ -339,7 +369,9 @@ async function init() {
     ['search', 'minPrice', 'minTurnover', 'within52', 'minAdr'].forEach(id => $(id).value = '');
     $('sector').value = '';
     ['above50', 'watchOnly'].forEach(id => $(id).checked = false);
-    sortKey = null; sortDir = -1; selectedIndex = null; render();
+    sortKey = null; sortDir = -1; selectedIndex = null;
+    document.querySelectorAll('.filterChip').forEach(c => c.classList.remove('active'));
+    render();
   });
   $('exportCsv').addEventListener('click', exportCsv);
   document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
