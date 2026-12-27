@@ -537,3 +537,25 @@ main{padding:6px 16px 40px}
 .benchmarks .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .benchmarks .retChip{text-align:center}
 .benchmarks .retChip{white-space:nowrap;font-size:11px;padding:4px 4px}
+
+/* ===== Update30: compact Market Mood + slim share card ===== */
+.moodCard{margin:12px 0 0;padding:10px 14px}
+.moodMain{font-size:38px;line-height:1.05}
+.moodMain small{font-size:15px}
+.moodBar{margin:9px auto 0;height:6px}
+.moodScale{margin:4px auto 0}
+.moodSub{font-size:12.5px;margin-top:7px;line-height:1.4}
+.moodNote{font-size:10.5px;margin-top:2px}
+.fourCards{margin-top:14px}
+.simpleNav{margin:16px 0 2px}
+.startStrip{margin-top:16px;padding:12px 14px}
+.shareCardBtn{margin:9px auto 0;padding:8px 22px;font-size:14px}
+.shareMsg{margin-top:4px;min-height:0;font-size:12px}
+.shareMsg:empty{display:none}
+@media(min-width:1200px){.startStrip{margin-top:16px;padding:12px 14px}.shareCardBtn{padding:8px 22px;font-size:14px}}
+@media(max-width:700px){
+  .moodCard{padding:8px 10px}
+  .moodMain{font-size:34px}
+  .moodMain small{font-size:14px}
+  .shareCardBtn{width:100%;padding:9px 6px;font-size:14px}
+}

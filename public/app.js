@@ -505,7 +505,7 @@ async function init() {
   document.querySelectorAll('.filterChip').forEach(chipBtn => chipBtn.addEventListener('click', () => {
     const kind = chipBtn.dataset.chip;
     const on = chipBtn.classList.toggle('active');
-    if (kind === 'adr') $('minAdr').value = on ? 4 : '';
+    if (kind === 'adr') $('minAdr').value = on ? 3 : '';
     else if (kind === 'above50') $('above50').checked = on;
     else if (kind === 'near52') $('within52').value = on ? 10 : '';
     else if (kind === 'fno') { $('fnoBtn')?.click(); return; }
