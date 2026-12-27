@@ -472,3 +472,68 @@ tbody tr:hover{background:rgba(245,179,1,.06)}
 .qullaStat .k svg{width:14px;height:14px;flex:none}
 .qullaStat .s{color:var(--accent);font-weight:700}
 #qullamaggie:target,#smartMoney:target,#niftyOptions:target{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ===== Update29: simple elegant (one question per screen) ===== */
+:root{--bg:#0b0e13;--card:#12161e;--line:#1f2631;--text:#f3f1ea;--muted:#9aa3ad;--accent:#d4af37;--good:#4caf7d;--bad:#e0655a;--input:#0e1219;--headerBg:rgba(11,14,19,.9);--shadow:none}
+:root[data-theme=light]{--bg:#faf9f6;--card:#ffffff;--line:#e6e2d8;--text:#1c1a15;--muted:#6b7280;--accent:#b8912a;--good:#1e7a3c;--bad:#c0392b;--input:#f4f2ec;--headerBg:rgba(250,249,246,.92);--shadow:none}
+body{font-size:16px;line-height:1.5}
+.top,main{max-width:980px}
+.top{padding:16px;border-bottom:none}
+.brandPhoto{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex:none}
+h1{font-size:24px}
+.sub{font-size:14px}
+.social a{width:34px;height:34px;font-size:16px;border-width:1px}
+.aboutBtn{padding:7px 15px;font-size:13px}
+main{padding:6px 16px 40px}
+.card,.topCard,.stat,.tightCard{box-shadow:none;border-radius:16px}
+.card{padding:20px;margin:22px 0}
+.card h2,.tightHead h2{font-size:20px}
+.card h2::before{display:none}
+.benchmarks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.benchmarks .stat{padding:16px 18px}
+.benchmarks .stat .v{font-size:28px;font-weight:850}
+.moodCard{margin:26px 0 0;padding:26px 18px;text-align:center;background:transparent;border:none}
+.moodLabel{letter-spacing:.22em}
+.moodMain{font-size:64px;font-weight:850}
+.moodMain small{font-size:22px}
+.moodBar{max-width:420px;margin:16px auto 0;height:7px}
+.moodScale{max-width:420px;margin:6px auto 0}
+.moodSub{font-size:14px;margin-top:12px}
+.fourCards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.glanceCard{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--text)}
+.glanceCard:hover{border-color:var(--accent)}
+.glanceCard .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.glanceName{font-size:19px;font-weight:850;line-height:1.25}
+.glanceSub{font-size:13px;font-weight:700}
+.glanceSub.gold{color:var(--accent)}
+.simpleNav{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:24px 0 4px}
+.simpleNav a,.simpleNav button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.simpleNav a:hover,.simpleNav button:hover{border-color:var(--accent);color:var(--accent)}
+.simpleNav .simpleNavPrimary{background:var(--accent);color:#141414;border-color:var(--accent)}
+.simpleNav .simpleNavPrimary:hover{color:#141414;opacity:.9}
+.startStrip{margin-top:26px;padding:18px}
+@media(min-width:1200px){.top,main{margin-left:auto;margin-right:auto}.startStrip{position:static;width:auto;margin-top:26px;padding:18px}.startSteps{grid-template-columns:repeat(3,1fr)}.shareCardBtn{width:auto;padding:12px 26px;font-size:16px}}
+.top5Wrap{margin-top:22px;gap:14px}
+.topCard{padding:18px}
+.seeAll{text-align:center;margin:16px 0 2px}
+.seeAll a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:10px 24px;color:var(--text);text-decoration:none;font-weight:750;font-size:14px}
+.seeAll a:hover{border-color:var(--accent);color:var(--accent)}
+.tabs{margin:24px 0 6px}
+.learnCard{text-align:center;padding:28px 20px}
+.learnCard p{color:var(--muted)}
+.learnBtn{display:inline-block;background:var(--accent);color:#141414;font-weight:800;border-radius:999px;padding:11px 24px;text-decoration:none;margin-right:8px}
+.learnLinks a{color:var(--accent)}
+.moneyWrap .card{margin:22px 0}
+@media(max-width:700px){
+  .brandPhoto{width:50px;height:50px}
+  h1{font-size:21px}
+  .fourCards{grid-template-columns:1fr 1fr}
+  .moodMain{font-size:52px}
+  .benchmarks .stat .v{font-size:23px}
+  .card{padding:16px}
+  .headRight{gap:6px}
+  .badge{font-size:11px}
+}
+.benchmarks .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.benchmarks .retChip{text-align:center}
+.benchmarks .retChip{white-space:nowrap;font-size:11px;padding:4px 4px}

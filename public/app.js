@@ -88,12 +88,9 @@ function render() {
     <div class="chips">${x ? chip('1W', x.r1w) + chip('1M', x.r1m) + chip('3M', x.r3m) + chip('6M', x.r6m) : ''}</div></div>`;
   const qullaCount = snapshot.stocks.filter(x => x.qullamaggie === true).length;
   const hasQulla = snapshot.stocks.some(x => 'qullamaggie' in x);
-  $('benchmarkStats').innerHTML =
-    `<div class="stat dateStat"><div class="k">Data as of</div><div class="v">${esc(snapshot.asOf)}</div><div class="s">Last trading session</div></div>` +
-    `<a class="stat qullaStat" href="#qullamaggie" aria-label="See Qullamaggie setup stocks"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5V9h5V4"/><path d="M15 4h4v4"/></svg>Qullamaggie Setups</div><div class="v">${hasQulla ? qullaCount + (qullaCount === 1 ? ' stock' : ' stocks') : '—'}</div><div class="s">Tap — jump straight to stocks ↓</div></a>` +
-    indexCard('Nifty 50', n50) + indexCard('Nifty 500', b) +
-    `<div class="stat"><div class="k">Stocks ranked</div><div class="v">${snapshot.coverage.stocksRanked}</div><div class="s">${ALLOWED_INDICES.length} indices · ${snapshot.coverage.sessions} sessions</div></div>` +
-    `<div class="stat"><div class="k">F&O stocks</div><div class="v">${snapshot.fnoStocks?.length || '—'}</div><div class="s">Futures & Options segment</div></div>`;
+  // Update29 simple first screen: only the two Nifty cards here.
+  $('benchmarkStats').innerHTML = indexCard('Nifty 50', n50) + indexCard('Nifty 500', b);
+  const seeAllCount = $('seeAllCount'); if (seeAllCount) seeAllCount.textContent = snapshot.coverage.stocksRanked;
 
   // Market Mood: advances, % above 50DMA, % beating Nifty 500 in 1M
   const all = snapshot.stocks;
@@ -110,6 +107,21 @@ function render() {
     <div class="moodScale"><span>Weak</span><span>Sideways</span><span>Strong</span></div>
     <div class="moodSub">${adv} of ${all.length} stocks closed up · ${Math.round(above / all.length * 100)}% above 50DMA · ${Math.round(beat / all.length * 100)}% beating Nifty 500 (1 month)</div>
     <div class="moodNote">Market condition only, not buy or sell advice.</div>`;
+
+  // Four glance cards: strongest/weakest sector, top stock, watchlist.
+  const SECTOR_INDICES = ['Nifty Bank','Nifty Financial Services','Nifty IT','Nifty Metal','Nifty Auto','Nifty PSE','Nifty PSU Bank','Nifty FMCG','Nifty Pharma'];
+  const sectorRanked = snapshot.indices.filter(x => SECTOR_INDICES.includes(x.name))
+    .sort((a, c) => (c.meanExcess ?? -Infinity) - (a.meanExcess ?? -Infinity));
+  const strongSector = sectorRanked[0], weakSector = sectorRanked[sectorRanked.length - 1];
+  const topStock = [...all].filter(x => x.composite !== null).sort((a, c) => c.composite - a.composite)[0];
+  const watchNames = all.filter(x => x.watchlist === true)
+    .sort((a, c) => (a.watchlistRank ?? 99) - (c.watchlistRank ?? 99));
+  const sectorName = x => x ? esc(x.name.replace('Nifty ', '')) : '—';
+  $('fourCards').innerHTML =
+    `<a class="glanceCard" href="#indicesSection"><span class="k">Strongest Sector</span><span class="glanceName">${sectorName(strongSector)}</span><span class="glanceSub pos">6M ${fmtPct(strongSector?.r6m)}</span></a>` +
+    `<a class="glanceCard" href="#indicesSection"><span class="k">Weakest Sector</span><span class="glanceName">${sectorName(weakSector)}</span><span class="glanceSub neg">6M ${fmtPct(weakSector?.r6m)}</span></a>` +
+    `<a class="glanceCard" href="#top5"><span class="k">Top Stock</span><span class="glanceName">${topStock ? esc(topStock.symbol) : '—'}</span><span class="glanceSub pos">Score ${topStock ? Math.round(topStock.composite) : '—'} · RS 3M ${topStock?.rs3m ?? '—'}</span></a>` +
+    `<a class="glanceCard" href="#tightWatchlist"><span class="k">Watchlist</span><span class="glanceName">${watchNames.length} stock${watchNames.length === 1 ? '' : 's'}</span><span class="glanceSub gold">${watchNames.length ? esc(watchNames[0].symbol) : 'No setup today'}</span></a>`;
 
   // Smart Money (FII/DII) + Nifty Options EOD helpers
   const fmtDate = iso => {
