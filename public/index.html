@@ -12,10 +12,10 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>marketwithkaran — Read market with Karan</title>
+<title>marketwithkaran — Stock market seekho, simple bhasha mein</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="logo.png">
-<meta name="description" content="Nifty 500 stocks and indices outperforming over 1 week, 1 month, 3 months and 6 months. End-of-day momentum screener.">
+<meta name="description" content="Stock market seekho simple bhasha mein. Free momentum tool, free checklist aur course waitlist by Karan. Education only, no tips.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('karan_marketbreath_theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -39,9 +39,26 @@
     <button id="themeToggle" type="button" aria-label="Change theme">☀️ Light</button>
     <div class="badge" id="updateBadge">Loading…</div>
   </div>
+  <nav class="mainNav" aria-label="Main website">
+    <a href="#top">Home</a>
+    <a href="#tool">Free Tool</a>
+    <a href="#learn">Learn</a>
+    <a href="#course">Course</a>
+    <a href="#about">About</a>
+    <a class="joinWaitlistBtn" href="#waitlist">Join Waitlist</a>
+  </nav>
 </header>
 
 <main>
+  <section class="heroMain" id="home" aria-label="marketwithkaran stock market school">
+    <div class="eyebrow">Stock Market School</div>
+    <h2 class="heroHeadline">Stock market seekho,<br>simple bhasha mein.</h2>
+    <p class="heroTagline">No tips. No dreams. Sirf system, data aur discipline.</p>
+    <div class="heroBtns">
+      <a class="heroBtnGold" href="#tool">Free Tool Dekho</a>
+      <a class="heroBtnGhost" href="#waitlist">Course Waitlist</a>
+    </div>
+  </section>
   <section id="emptyState" class="card hidden">
     <h2>Waiting for the first data update</h2>
     <p>This website has been set up correctly, but no market data has been loaded yet.
@@ -50,6 +67,7 @@
   </section>
 
   <div id="app" class="hidden">
+    <span id="tool" class="anchorPoint"></span>
     <section class="benchmarks" id="benchmarkStats" aria-label="Nifty 50 and Nifty 500"></section>
     <section class="moodCard" id="marketMood" aria-label="Market mood"></section>
     <section class="fourCards" id="fourCards" aria-label="Today at a glance"></section>
@@ -59,6 +77,15 @@
       <a href="#tightWatchlist">Watchlist</a>
       <button type="button" data-top-fno>F&amp;O</button>
     </nav>
+    <section class="milega" aria-label="Yahan kya milega">
+      <h2>Yahan kya milega?</h2>
+      <div class="milegaGrid">
+        <a class="milegaBox" href="#tool"><b>Free Tool</b><span>Strong sector, strong stock, roz ka data</span></a>
+        <a class="milegaBox" href="#learn"><b>Free Checklist</b><span>Pullback aur momentum ke simple rules</span></a>
+        <a class="milegaBox" href="#learn"><b>Free Masterclass</b><span>Live class, sawal jawab ke saath — jald aa raha hai</span></a>
+        <a class="milegaBox milegaCourse" href="#course"><b>Course</b><span>Founding batch jald aa raha hai</span></a>
+      </div>
+    </section>
     <section class="startStrip" aria-label="60 second mein market samjho">
       <div class="startTitle">⏱️ 60 second mein market samjho</div>
       <div class="startSteps">
@@ -140,12 +167,79 @@
     <section class="card noWrap" id="niftyOptions" aria-label="Nifty Options end of day"></section>
     </div>
     <section class="card learnCard" id="learn">
-      <h2>Learn with Karan</h2>
+      <h2>Learn with Karan — Free</h2>
       <p>Free tool, free checklist, simple bhasha. Market breadth aur momentum, roz simple words mein.</p>
+      <div class="learnGrid">
+        <div class="learnBox">
+          <h3>Free Checklist</h3>
+          <ul class="checkList">
+            <li><b>Strong sector pehle:</b> pehle dekho paisa kis sector mein ja raha hai, phir usi sector ka strong stock.</li>
+            <li><b>Trend up ho:</b> stock 10 EMA &gt; 21 EMA &gt; 50 EMA ke upar ho aur teeno EMA upar badh rahe hon.</li>
+            <li><b>Pullback par entry:</b> bhaagte hue stock ke peeche mat bhaago; 10 EMA ke paas shaant pullback ka wait karo.</li>
+            <li><b>ADR dekho:</b> zyada movement wale stock (ADR 3%+) mein size chhota rakho, stop pehle decide karo.</li>
+            <li><b>Risk pehle:</b> ek trade mein kitna loss chalega, ye entry se pehle likho. Stop kabhi neeche mat karo.</li>
+          </ul>
+          <p class="note">Ye checklist sirf seekhne ke liye hai, buy/sell advice nahi.</p>
+        </div>
+        <div class="learnBox">
+          <h3>Free Masterclass</h3>
+          <p>Live class jald aa rahi hai — market breadth aur momentum simple bhasha mein, sawal jawab ke saath.</p>
+          <p><a class="learnBtn" href="#waitlist">Masterclass ke liye waitlist join karo</a></p>
+        </div>
+      </div>
       <p class="learnLinks"><a class="learnBtn" href="https://instagram.com/karansahu02" target="_blank" rel="noopener">Follow @karansahu02</a>
       <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> ·
-      <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a></p>
+      <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a> ·
+      <a href="https://youtube.com/@karansahu2102" target="_blank" rel="noopener">YouTube</a></p>
       <p class="note">Education only, not buy or sell advice.</p>
+    </section>
+
+    <section class="card courseCard" id="course">
+      <h2>Course kiske liye hai?</h2>
+      <p class="courseFor">Beginner jo sahi tareeke se seekhna chahta hai.</p>
+      <p class="courseNot">Tip aur jaldi ameer banne walon ke liye nahi.</p>
+      <div class="syllabusGrid">
+        <div class="syllabusBox"><b>1 · Market Basics</b><span>Market kaise kaam karta hai, simple bhasha mein</span></div>
+        <div class="syllabusBox"><b>2 · Momentum System</b><span>Strong sector, strong stock dhoondhne ka system</span></div>
+        <div class="syllabusBox"><b>3 · Risk Management</b><span>Position size, stop loss aur capital bachana</span></div>
+        <div class="syllabusBox"><b>4 · Live Practice</b><span>Chart par saath mein practice aur sawal jawab</span></div>
+      </div>
+      <p class="note">Syllabus aur price launch par announce hoga. Koi return ka vaada nahi, koi tip nahi — sirf education.</p>
+      <div class="waitlistBox" id="waitlist">
+        <h3>Founding Batch Waitlist</h3>
+        <p>Pehle 100 serious learners. Launch par sabse pehle khabar milegi.</p>
+        <form id="waitlistForm" class="waitlistForm">
+          <label>Naam <input id="wlName" type="text" autocomplete="name" placeholder="Aapka naam" required></label>
+          <label>Mobile / Email <input id="wlContact" type="text" autocomplete="email" placeholder="Mobile number ya email" required></label>
+          <label>Experience
+            <select id="wlLevel">
+              <option>Beginner — abhi shuru kar raha hoon</option>
+              <option>1-2 saal ka experience</option>
+              <option>2 saal se zyada experience</option>
+            </select>
+          </label>
+          <button class="waitlistBtn" type="submit">Waitlist Join Karo — Instagram DM bhejo</button>
+        </form>
+        <p class="note">Button dabane par aapki details copy ho jayengi aur Instagram DM khul jayega — wahan paste karke bhej do. Yahi aapki waitlist entry hai.</p>
+        <p class="waitlistMsg" id="waitlistMsg" role="status"></p>
+        <p class="note">Ya seedha DM karo: <a href="https://ig.me/m/karansahu02" target="_blank" rel="noopener">Instagram par @karansahu02 ko message karo</a></p>
+      </div>
+    </section>
+
+    <section class="card aboutCard" id="about">
+      <div class="aboutRow">
+        <img class="aboutPhoto" src="karan.jpg" alt="Karan">
+        <div>
+          <h2>About Karan</h2>
+          <p>Namaste! Main <strong>Karan</strong> — trader aur investor. 7-8 saal se market seekh raha hoon, aur mera mission simple hai: stock market ko simple bhasha mein samjhana, bina tips aur bina jhoothe sapno ke.</p>
+          <p>Main momentum aur market breadth par kaam karta hoon — strong sector, strong stock, aur risk hamesha pehle. Ye free tool maine apni roz ki study ke liye banaya tha; ab ye sab learners ke liye hai.</p>
+          <p class="learnLinks"><a class="learnBtn" href="https://instagram.com/karansahu02" target="_blank" rel="noopener">Instagram @karansahu02</a>
+          <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> ·
+          <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a> ·
+          <a href="https://youtube.com/@karansahu2102" target="_blank" rel="noopener">YouTube @karansahu2102</a></p>
+          <p class="note">Education only. Ye investment advice nahi hai.</p>
+        </div>
+      </div>
     </section>
 
 
@@ -157,9 +251,9 @@
       <h2>About Me</h2>
       <div class="aboutRow">
         <!-- Apni photo badalni ho to public/karan.jpg file ko apni photo se replace kar do -->
-        <img class="aboutPhoto" src="karan.jpg" alt="Karan Satyapal Sahu">
+        <img class="aboutPhoto" src="karan.jpg" alt="Karan">
         <div>
-          <h3>Karan Satyapal Sahu</h3>
+          <h3>Karan</h3>
           <p>Namaste! I am <strong>Karan</strong> — a trader and investor who has been learning the stock market for a long time. Every day in the market teaches me something new, and I believe learning never stops.</p>
           <p>My focus is on <strong>momentum trading</strong> in Indian markets — finding strong indices and stocks that are outperforming the market over 1 week, 1 month, 3 months and 6 months, and studying them with discipline, patience and proper risk management.</p>
           <p>I built <strong>marketwithkaran</strong> for my own daily study, so that in one glance I can see where the strength is in the market. I am sharing it here so fellow learners can also benefit from it.</p>
@@ -202,7 +296,8 @@
 
   <footer>
     <p id="sourceLine"></p>
-    <p>Follow Karan: <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> · <a href="https://instagram.com/karansahu02" target="_blank" rel="noopener">Instagram</a> · <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a></p>
+    <p>Follow Karan: <a href="https://facebook.com/karansahu02" target="_blank" rel="noopener">Facebook</a> · <a href="https://instagram.com/karansahu02" target="_blank" rel="noopener">Instagram</a> · <a href="https://x.com/karansahu02" target="_blank" rel="noopener">Twitter / X</a> · <a href="https://youtube.com/@karansahu2102" target="_blank" rel="noopener">YouTube</a></p>
+    <p>Education only. Ye investment advice nahi hai.</p>
     <p><strong>Not investment advice.</strong> This is a screening and study tool. Past performance does not guarantee future results. Always do your own research and manage risk.</p>
   </footer>
 </main>
@@ -213,10 +308,10 @@
 <button id="topBtn" type="button" aria-label="Go to top" title="Go to top">⬆ Top</button>
 <nav class="bottomNav" aria-label="Main">
   <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-  <a href="#stocksSection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></a>
-  <a href="#indicesSection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M11 20V5M17 20v-9M3 20h18"/></svg><span>Sectors</span></a>
-  <a href="#tightWatchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Watchlist</span></a>
-  <a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.2V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg><span>More</span></a>
+  <a href="#tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Tool</span></a>
+  <a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg><span>Learn</span></a>
+  <a href="#course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg><span>Course</span></a>
+  <a href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span></a>
 </nav>
 <script src="app.js"></script>
 </body>

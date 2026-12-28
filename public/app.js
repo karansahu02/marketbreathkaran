@@ -667,3 +667,20 @@ document.getElementById('aboutBtn')?.addEventListener('click', openAbout);
 document.getElementById('aboutNav')?.addEventListener('click', openAbout);
 document.getElementById('aboutClose')?.addEventListener('click', () => aboutModal.classList.add('hidden'));
 aboutModal?.addEventListener('click', e => { if (e.target === aboutModal) aboutModal.classList.add('hidden'); });
+
+// Waitlist (update31): no backend yet — copy details, open Instagram DM to @karansahu02.
+document.getElementById('waitlistForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('wlName')?.value.trim();
+  const contact = document.getElementById('wlContact')?.value.trim();
+  const level = document.getElementById('wlLevel')?.value;
+  const msg = document.getElementById('waitlistMsg');
+  if (!name || !contact) { if (msg) msg.textContent = 'Naam aur mobile/email dono bharo.'; return; }
+  const text = `Namaste Karan, main course waitlist join karna chahta hoon.\nNaam: ${name}\nMobile/Email: ${contact}\nExperience: ${level}`;
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+  if (msg) msg.textContent = copied
+    ? 'Details copy ho gayi ✅ Instagram DM khul raha hai — wahan paste karke bhej do.'
+    : 'Instagram DM khul raha hai — apna naam, mobile/email aur experience likh kar bhej do.';
+  window.open('https://ig.me/m/karansahu02', '_blank', 'noopener');
+});
