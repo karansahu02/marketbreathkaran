@@ -560,27 +560,13 @@ main{padding:6px 16px 40px}
   .shareCardBtn{width:100%;padding:9px 6px;font-size:14px}
 }
 
-/* ===== Update31: main website (hero, Learn, Course waitlist, About) — compact ===== */
+/* ===== Update31: main website (Learn, Course waitlist, About) — compact ===== */
 .mainNav{flex-basis:100%;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
 .mainNav a{color:var(--muted);text-decoration:none;font-weight:700}
 .mainNav a:hover{color:var(--accent)}
 .mainNav .joinWaitlistBtn{background:var(--accent);color:#141414;border-radius:999px;padding:7px 16px;font-weight:800}
 .mainNav .joinWaitlistBtn:hover{color:#141414;opacity:.9}
 .anchorPoint{display:block;scroll-margin-top:110px}
-.heroMain{text-align:center;padding:18px 10px 4px}
-.heroHeadline{font-size:32px;line-height:1.18;font-weight:850;margin:6px 0 6px}
-.heroTagline{color:var(--muted);font-size:14px;margin:0}
-.heroBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.heroBtnGold{background:var(--accent);color:#141414;font-weight:800;border-radius:999px;padding:10px 22px;text-decoration:none;font-size:14px}
-.heroBtnGhost{border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 22px;text-decoration:none;font-size:14px;font-weight:700}
-.heroBtnGhost:hover{border-color:var(--accent);color:var(--accent)}
-.milega{margin-top:20px;text-align:center}
-.milega h2{font-size:19px;margin:0 0 10px}
-.milegaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:left}
-.milegaBox{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;text-decoration:none;color:var(--text);font-size:13px}
-.milegaBox span{color:var(--muted);font-size:12px;line-height:1.4}
-.milegaBox:hover{border-color:var(--accent)}
-.milegaCourse{border-color:var(--accent)}
 .learnCard{text-align:left;padding:20px}
 .learnGrid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:12px 0}
 .learnBox{background:var(--input);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -608,10 +594,19 @@ main{padding:6px 16px 40px}
 .aboutCard p{color:var(--muted);line-height:1.55;font-size:14.5px}
 .aboutCard .aboutPhoto{width:120px;height:120px}
 @media(max-width:700px){
-  .heroHeadline{font-size:26px}
-  .heroMain{padding:12px 4px 2px}
-  .milegaGrid,.syllabusGrid{grid-template-columns:1fr 1fr}
+  .syllabusGrid{grid-template-columns:1fr 1fr}
   .learnGrid,.waitlistForm{grid-template-columns:1fr}
   .mainNav{gap:11px;font-size:12.5px;justify-content:flex-start}
   .aboutCard .aboutPhoto{width:96px;height:96px}
+}
+
+/* ===== Update32: no hero text, no "Yahan kya milega" — glance cards left, 60-second guide right ===== */
+.glanceGuideRow{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px;align-items:start}
+.glanceGuideRow .fourCards{grid-template-columns:1fr 1fr;margin-top:0}
+.glanceGuideRow .startStrip{position:static;width:auto;margin-top:0}
+.glanceGuideRow .startSteps{grid-template-columns:1fr}
+.glanceGuideRow .shareCardBtn{width:100%;padding:8px 12px;font-size:14px}
+@media(max-width:820px){
+  .glanceGuideRow{grid-template-columns:1fr}
+  .glanceGuideRow .fourCards{grid-template-columns:1fr 1fr}
 }
